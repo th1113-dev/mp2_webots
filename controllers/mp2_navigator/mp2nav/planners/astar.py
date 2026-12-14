@@ -1,0 +1,47 @@
+"""A* on the inflated costmap.  [STUDENT -- implement plan()]
+
+Requirements
+------------
+* Search the costmap grid (self.costmap) from the start cell to the goal cell
+  with an 8-connected neighbourhood.
+* Never expand a lethal cell (costmap.lethal[iy, ix] is True). Do not let a
+  diagonal move cut the corner of a lethal cell.
+* Use an admissible heuristic (e.g. octile distance in metres).
+* Edge cost: at least the step length. You may add a penalty from
+  costmap.cost[iy, ix] (0..1, high near obstacles) so paths keep away from
+  walls. Explain your choice in the report.
+* Return a PlanResult (see planners/base.py):
+    - PlanStatus.OK with a list of world (x, y) points from start to goal
+    - PlanStatus.GOAL_OCCUPIED if the goal cell is lethal or outside the map
+    - PlanStatus.START_OCCUPIED if no free cell is near the start
+    - PlanStatus.NO_PATH when the open list empties (goal unreachable)
+  and put diagnostics such as the number of expanded nodes in `info`.
+
+Useful costmap API (mp2nav/occupancy_grid.py)
+---------------------------------------------
+    costmap.world_to_grid(x, y) -> (ix, iy)      costmap.grid_to_world(ix, iy) -> (x, y)
+    costmap.in_bounds(ix, iy)                    costmap.lethal[iy, ix], costmap.cost[iy, ix]
+    costmap.nearest_free_cell(ix, iy)            costmap.width, costmap.height, costmap.resolution
+
+Hints: `heapq` gives you a priority queue; store (f, tie_breaker, cell).
+Check a popped cell against a closed set -- the heap will hold stale entries.
+"""
+
+import heapq  # noqa: F401
+import math  # noqa: F401
+
+from .base import GlobalPlanner, PlanResult, PlanStatus
+
+
+class AStarPlanner(GlobalPlanner):
+    name = "astar"
+
+    def __init__(self, costmap, cost_weight=3.0, simplify=True, **params):
+        super().__init__(costmap, **params)
+        self.cost_weight = cost_weight      # weight of the inflation-cost penalty
+        self.simplify = simplify            # optionally drop collinear points from the result
+
+    def plan(self, start, goal):
+        """start, goal: (x, y) in metres. Returns a PlanResult."""
+        # TODO: implement A*
+        return PlanResult(None, PlanStatus.NOT_IMPLEMENTED, {"expanded": 0})

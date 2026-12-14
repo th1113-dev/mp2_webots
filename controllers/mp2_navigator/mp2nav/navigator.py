@@ -1,0 +1,172 @@
+"""Navigator: the supervisory layer of the planning hierarchy.  [STUDENT -- complete tick()]
+
+Responsibilities (from the handout):
+  * receive the latest robot pose and the goal pose
+  * call and manage the selected planner (global planner + local controller,
+    or the reactive APF planner on its own)
+  * send waypoints / velocity commands to the controller
+  * log performance metrics
+
+State machine
+-------------
+
+            set_goal()
+    IDLE ---------------> PLANNING --(plan ok)--> FOLLOWING --(goal reached)--> SUCCEEDED
+                            |   ^                    |
+            (no path) ------+   +----(replan)--------+  (off path / no progress)
+                |                                    |
+                v                                    v
+             FAILED  <---------------- (stuck, timeout, collision)
+
+    planner == "apf":  IDLE --> REACTIVE --(goal reached)--> SUCCEEDED
+                                  |--(stuck, timeout, collision)--> FAILED
+
+Outcome codes written to the results CSV:
+  SUCCEEDED    within goal_tolerance of the goal
+  UNREACHABLE  the global planner reported no path (or goal/start occupied)
+  STUCK        no progress for stuck_time seconds and no recovery left
+  TIMEOUT      mission took longer than its time budget
+  COLLISION    the robot touched an obstacle (if abort_on_collision)
+"""
+
+import math  # noqa: F401
+import time  # noqa: F401
+
+import numpy as np  # noqa: F401
+
+from .geometry import dist
+
+IDLE, PLANNING, FOLLOWING, REACTIVE, SUCCEEDED, FAILED = (
+    "IDLE", "PLANNING", "FOLLOWING", "REACTIVE", "SUCCEEDED", "FAILED")
+TERMINAL = (IDLE, SUCCEEDED, FAILED)
+
+
+class Navigator:
+    def __init__(self, robot, costmap, planners, followers, reactive, params,
+                 recorder=None, viz=None, overlay=None):
+        self.robot = robot
+        self.costmap = costmap
+        self.planners = planners          # {"astar": AStarPlanner, "rrt": ..., "rrtstar": ...}
+        self.followers = followers        # {"pure_pursuit": PurePursuit, "pid": ..., "apf": ...}
+        self.reactive = reactive          # APFPlanner
+        self.p = params
+        self.recorder = recorder
+        self.viz = viz
+        self.overlay = overlay
+        self.state = IDLE
+        self.goal = None
+        self.result = None
+        self.status_text = ""
+        self.trail = []
+        self._step = 0
+
+    # ===================================================================
+    # mission bookkeeping  [PROVIDED in the starter code]
+    # ===================================================================
+    def set_goal(self, goal, planner="astar", follower="pure_pursuit", trial_meta=None):
+        """Start a new navigation mission toward goal = (x, y)."""
+        if self.state not in TERMINAL:
+            self.abort("CANCELLED", "new goal received")
+        self.goal = (float(goal[0]), float(goal[1]))
+        self.planner_name = planner
+        self.follower_name = follower if planner != "apf" else "-"
+        self.t_start = self.robot.time
+        self.start_pose = self.robot.get_true_pose()
+        self.result = None
+        self.path = None
+        self.replans = 0
+        self.collisions = 0
+        straight = dist(self.start_pose, self.goal)
+        self.timeout = self.p["timeout_base_s"] + self.p["timeout_per_m_s"] * straight
+        self.trail = [self.start_pose[:2]]
+        if self.viz:
+            self.viz.clear_plan()
+            self.viz.reset_trail()
+        if self.overlay:
+            self.overlay.set_plan(None)
+        if self.recorder:
+            meta = dict(trial="interactive", expect="reach", repeat=0, seed=None)
+            meta.update(trial_meta or {})
+            self.recorder.start(self.t_start, self.start_pose, self.goal, planner,
+                                self.follower_name, **meta)
+        self.state = REACTIVE if planner == "apf" else PLANNING
+        self._say("goal (%.2f, %.2f) with %s%s" % (self.goal[0], self.goal[1], planner,
+                  "" if planner == "apf" else " + " + follower))
+
+    def abort(self, status, reason=""):
+        """Stop the robot and close the mission with an outcome code."""
+        self.robot.stop()
+        self.state = SUCCEEDED if status == "SUCCEEDED" else FAILED
+        if self.recorder and self.recorder.active:
+            self.result = self.recorder.finish(status, reason)
+        else:
+            self.result = {"status": status, "reason": reason}
+        self._say("%s %s" % (status, ("(" + reason + ")") if reason else ""))
+
+    @property
+    def done(self):
+        return self.state in TERMINAL
+
+    def _say(self, msg):
+        self.status_text = msg
+        print("[navigator %7.2fs] %s" % (self.robot.time, msg), flush=True)
+
+    # ===================================================================
+    # state machine  [STUDENT]
+    # ===================================================================
+    def tick(self):
+        """Run one control step. Called once per simulation step.
+
+        Implement the state machine in the module docstring. Each call:
+          * terminal states (IDLE / SUCCEEDED / FAILED): stop the robot
+          * PLANNING : call self.planners[self.planner_name].plan(pose[:2], self.goal);
+                       on failure -> self.abort("UNREACHABLE", result.status);
+                       on success -> give the path to
+                       self.followers[self.follower_name].set_path(path) and go to FOLLOWING
+          * FOLLOWING: v, w from the follower; REACTIVE: v, w from self.reactive.compute()
+          * both: check goal reached (self.p["goal_tolerance"]), collision
+            (self.robot.in_collision()), timeout (self.timeout), lack of progress
+            (self.p["stuck_time_s"], self.p["progress_epsilon"]) and, when
+            following, deviation from the path (self.p["max_deviation"]) ->
+            replan up to self.p["max_replans"] times
+          * send the command with self.robot.set_cmd_vel(v, w)
+
+        Metrics logging -- call these so the batch runner can score your trials:
+            self.recorder.log_plan(path_or_None, planning_time_s, is_replan)   after each plan
+            self.recorder.log(t, true_pose, self.robot.cmd, clearance)          each FOLLOWING/REACTIVE step
+              (true_pose = self.robot.get_true_pose(),
+               clearance = self.costmap.clearance(true_pose[0], true_pose[1]))
+        Finish every mission with self.abort(status, reason); status is one of
+        SUCCEEDED, UNREACHABLE, STUCK, TIMEOUT, COLLISION.
+
+        Visualisation (optional but needed for a good video):
+            self.viz.draw_path(path, self.planner_name)
+            self.viz.draw_tree(result.info["tree_edges"])
+            self.overlay.set_plan(path, tree_edges, self.planner_name)
+            self._draw(pose, scan, carrot)        # trail + map overlay, every step
+        """
+        if self.state in TERMINAL:
+            self.robot.stop()
+            self._draw(self.robot.get_true_pose(), None)
+            return self.state
+
+        # TODO: implement the PLANNING / FOLLOWING / REACTIVE states
+        self.robot.stop()
+        self._draw(self.robot.get_pose(), None)
+        return self.state
+
+    # -------------------------------------------------------------------
+    def _draw(self, pose, scan, carrot=None):
+        self._step += 1
+        if self.viz and self.p["draw_3d"] and self._step % 6 == 0:
+            true = self.robot.get_true_pose()
+            self.viz.add_trail_point(true[0], true[1])
+        if self._step % 3 == 0:
+            true = self.robot.get_true_pose()
+            if not self.trail or dist(self.trail[-1], true) > 0.03:
+                self.trail.append(true[:2])
+        if self.overlay and self._step % self.p["overlay_every"] == 0:
+            text = "%s | %s\n%s" % (getattr(self, "planner_name", "-"), self.state, self.status_text[:40])
+            self.overlay.update(pose, self.goal, self.trail,
+                                scan.points_world(pose) if scan is not None else None,
+                                carrot, text)
