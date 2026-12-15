@@ -44,4 +44,27 @@ class AStarPlanner(GlobalPlanner):
     def plan(self, start, goal):
         """start, goal: (x, y) in metres. Returns a PlanResult."""
         # TODO: implement A*
+        # I'm trying :'(
+
+
+        verdict = GlobalPlanner.plan(self, start, goal)
+        dist_heuristic = math.sqrt((xg - xs)**2 + (yg - ys)**2) # Using the principles from Robotics, visions and controls. The Euclidean dist is the heuristic - as the crow
+
+
+        if verdict == "GOAL_OCCUPIED":
+          return print("Failure - Code.GO")
+        elif verdict == "START_OCCUPIED":
+          return print("Failure - Code.SO")
+        elif verdict == "NO_PATH":
+          return print("Failure - Code.NP")
+
+        while verdict == "OK":
+           return print("yo mama")
+           
+
+
+      
+
+
+
         return PlanResult(None, PlanStatus.NOT_IMPLEMENTED, {"expanded": 0})

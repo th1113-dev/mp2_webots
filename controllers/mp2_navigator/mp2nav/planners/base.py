@@ -46,4 +46,22 @@ class GlobalPlanner:
 
     def plan(self, start, goal):
         """start, goal: (x, y) in metres. Returns a PlanResult."""
+        xs, ys = start
+        xg, yg = goal
+        
+        #NOTE (For future Theo and Jen... in like 2 hours): The plan function here needs fixing bad. Need to verify how to implement it into astar and rrt
+        #this may not even be correct below as it references plan status. I'm gonna check again once I hit some errors
+
+
+        if [xs,ys] == obs:
+            return PlanStatus.START_OCCUPIED
+        elif [xg, yg] == obs:    
+            return PlanStatus.GOAL_OCCUPIED
+        
+        for i in range(len(path)):
+            if path[i] == obs: #Needs hella fixing
+                return PlanStatus.NO_PATH
+
+            return PlanStatus.OK
+          
         raise NotImplementedError
