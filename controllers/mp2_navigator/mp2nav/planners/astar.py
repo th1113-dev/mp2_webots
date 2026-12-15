@@ -125,7 +125,7 @@ class AStarPlanner(GlobalPlanner):
 
                  cost += g_next
 
-              
+              # NOTE: Example: ..foldername.file allows us to access shit from above. I just saw that shiiii in the local control folder somewhere. This could make our lives easier
            return (cost, chosen_p)
         
             

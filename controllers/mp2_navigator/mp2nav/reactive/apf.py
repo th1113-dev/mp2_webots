@@ -79,5 +79,5 @@ class APFPlanner:
     def compute(self, pose, scan, goal):
         """Return (v, w) for pose (x, y, theta), a LaserScan and goal (x, y)."""
         # TODO: combine the forces and convert them to a unicycle command
-
+        # NOTE: me and Jen will do this one together. ALSO - ADD STUFF FROM GEOMETRY!!! IT LOOKS SUPER IMPORTANT (Probably just wrap angle)
         return 0.0, 0.0
