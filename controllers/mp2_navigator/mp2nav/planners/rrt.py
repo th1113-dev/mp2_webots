@@ -71,6 +71,21 @@ class RRTPlanner(GlobalPlanner):
         # TODO: implement RRT (and RRT* when self.star is True)
         return PlanResult(None, PlanStatus.NOT_IMPLEMENTED, {"iterations": 0})
 
+    """
+    id the tree / the space to be plotted on
+
+    create nodes from random points in the Space 
+
+    connect the new node with the old node 
+
+    make sure the node isn't on something/obstacle
+
+    if the new point = goal, success
+
+    if the function creates the max amount of nodes, fail 
+
+    return the path from qstart to qgoal
+    """
 
 class RRTStarPlanner(RRTPlanner):
     name = "rrtstar"
@@ -78,3 +93,7 @@ class RRTStarPlanner(RRTPlanner):
     def __init__(self, costmap, max_iter=5000, **params):
         params["star"] = True
         super().__init__(costmap, max_iter=max_iter, **params)
+    """
+    same as rrt, BUT the second  tree from the goal needs to also be constantly looking for the 
+    closest node on the other tree with no collision
+    """
