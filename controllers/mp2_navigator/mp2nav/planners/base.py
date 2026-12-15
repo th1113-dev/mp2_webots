@@ -59,7 +59,7 @@ class GlobalPlanner:
             return PlanStatus.GOAL_OCCUPIED
         
         for i in range(len(path)):
-            if path[i] == obs: #Needs hella fixing
+            if path[i] == obs[i]: #Needs hella fixing
                 return PlanStatus.NO_PATH
 
             return PlanStatus.OK

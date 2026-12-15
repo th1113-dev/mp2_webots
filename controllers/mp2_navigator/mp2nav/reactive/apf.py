@@ -51,14 +51,33 @@ class APFPlanner:
     def attractive_force(self, q, goal):
         """Negative gradient of U_att at position q (numpy array (2,))."""
         # TODO
-        return np.zeros(2)
+        compare = np.linalg.norm(q - goal)
+        
+        if q <= self.d_star:
+            Force = -self.zeta * (q - goal) 
+            return Force
+        elif q > self.d_star:
+            Force = -self.zeta * self.d_star * ((q - goal)/compare)
+            return Force
+
+        # the above may need to be edited to index and return a set of coords or forces in the y and x. I'll have to see
+
+        return np.zeros(2), print("No force applied from any source")
 
     def repulsive_force(self, q, obstacle_points):
         """Negative gradient of U_rep at q from world-frame obstacle points (M, 2)."""
         # TODO
+        rho_0 = self.q_star
+        rho_Oq = np.linalg.norm( q - obstacle_points)
+        if rho_Oq <= rho_0:
+            Force = self.eta * ((1/rho_Oq) - (1/rho_0))*((1/rho_Oq)**2)*((q-obstacle_points)/(np.linalg.norm(q - obstacle_points)))
+            return Force
+
+        # Again, May have to be a set of coords or a pair of forces in the x and y
         return np.zeros(2)
 
     def compute(self, pose, scan, goal):
         """Return (v, w) for pose (x, y, theta), a LaserScan and goal (x, y)."""
         # TODO: combine the forces and convert them to a unicycle command
+
         return 0.0, 0.0

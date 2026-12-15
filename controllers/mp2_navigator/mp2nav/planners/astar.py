@@ -31,7 +31,6 @@ import heapq  # noqa: F401
 import math  # noqa: F401
 
 from .base import GlobalPlanner, PlanResult, PlanStatus
-from
 
 
 class AStarPlanner(GlobalPlanner):
@@ -118,7 +117,7 @@ class AStarPlanner(GlobalPlanner):
 
                  #xn, yn = neighbor
 
-                 h_cheapest = math.sqrt((xn - xc)**2 + (yn - yc)**2) #Wrong. Need to make this between the next node and the current one
+                 h_cheapest = math.sqrt((xg - xc)**2 + (yg - yc)**2) #Wrong. Need to make this between the next node and the current one
 
                  g_next = g_cheapest + h_cheapest #NOTE need to find a way to get the current cost from g_all or something
 
