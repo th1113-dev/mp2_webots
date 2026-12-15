@@ -42,6 +42,9 @@ class AStarPlanner(GlobalPlanner):
         self.cost_weight = cost_weight      # weight of the inflation-cost penalty
         self.simplify = simplify            # optionally drop collinear points from the result
 
+    #def Nodes(coords) # may need to make a function that MAKES nodes. Holy crud
+
+
     def plan(self, start, goal):
         """start, goal: (x, y) in metres. Returns a PlanResult."""
         # TODO: implement A*
@@ -75,9 +78,9 @@ class AStarPlanner(GlobalPlanner):
 
         f_start = g_start + h_start # initial cost from the start point. Gods help me I hope this is correct
 
+        g_all = []
 
-
-
+           
         if verdict == "GOAL_OCCUPIED":
           return print("Failure - Code.GO")
         elif verdict == "START_OCCUPIED":
@@ -86,27 +89,45 @@ class AStarPlanner(GlobalPlanner):
           return print("Failure - Code.NP")
 
         while verdict == "OK": #this may make an infinite loop. I think I can get away with deleting this in a bit after the first test
+           for n in range(len(Nodes_wait)): #this may all actually be the h in between instead (If so, change to be better)
+              g_current =[]
+              for i in range(n+1 <= len(Nodes_wait)):
+                    g_2neighbors = math.sqrt((Nodes_wait[i,0] - Nodes_wait[n,0])**2 + (Nodes_wait[i, 1] - Nodes_wait[n,1])**2)
+                    g_current.append(g_2neighbors)
+              g_all.append([g_current])
+              # the above is me making a long list of costs between 
+
            while Nodes_wait: # trying to see if I can do this 
-              cheapest = min(Nodes_wait) # need to edit this to choose the one with the lowest f-val
+              min_index = min(g_all) # hopefully getting the index of the cheapest node - possible issue: min not seeing all parts of the index
+              cheapest = Nodes_wait[min_index] # need to edit this to choose the one with the lowest f-val
+              g_cheapest = g_all[n,i] # NOTE : Wrong here - need to find a way to find the current cheapest from all of g_all ()
+         
               xc,yc = cheapest
-              g_cheapest = 2 # Yeah this is a BS value. Need to see how to efficiently find cost
-              h_cheapest = math.sqrt((xg - xc)**2 + (yg - yc)**2)
 
 
               if cheapest == goal:
                 chosen_p.append(goal)
                 return chosen_p
               
-              Nodes_eval.append(Nodes_wait.pop(cheapest)) # Seeing if I can put the new cheapest nodes into the evaluated pile
+              yeah_bruh = Nodes_eval.append(Nodes_wait.pop(cheapest)) # Seeing if I can put the new cheapest nodes into the evaluated pile
 
 
-              for neighbor in Nodes_eval: # may need to switch this to Nodes_wait
+              for neighbor in Nodes_eval: # may need to switch this to Nodes_wait - The OG used a helper function to get valid neighbors here
                  if neighbor in Nodes_wait:
                     continue
 
-                 g_next = g_cheapest + h_cheapest #NOTE Future theo, look here!
+                 #xn, yn = neighbor
+
+                 h_cheapest = math.sqrt((xn - xc)**2 + (yn - yc)**2) #Wrong. Need to make this between the next node and the current one
+
+                 g_next = g_cheapest + h_cheapest #NOTE need to find a way to get the current cost from g_all or something
+
+                 chosen_p.append(yeah_bruh)
+
+                 cost += g_next
+
               
-           return print("yo mama")
+           return (cost, chosen_p)
         
             
            
