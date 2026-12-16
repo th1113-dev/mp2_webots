@@ -74,19 +74,63 @@ class RRTPlanner(GlobalPlanner):
     def plan(self, start, goal):
         node_list = [start]
         tree_edges = []
-        """start, goal: (x, y) in metres. Returns a PlanResult."""
+        iterations = 0
+        nodes = 0
+        path = None
+        parent = {start: None}
+        status = PlanStatus.NO_PATH
+
+        def cost(n):
+            c = 0.0
+            while n != start:
+                c += math.dist(n, parent[n])
+                n = parent[n]
+            return c
+        
+        if not self.costmap.is_free(start[0],start[1]):
+            return PlanResult(path = None,status = PlanStatus.START_OCCUPIED,info = None)
+        
+        if not self.costmap.is_free(goal[0],goal[1]):
+            return PlanResult(path = None,status = PlanStatus.GOAL_OCCUPIED,info = None)
+
+
+        
+        gamma = 2.2 * math.sqrt(1.5 * self.costmap.free_area() / math.pi)
+        
         for i in range(self.max_iter):
+            iterations += 1
             rand_node = (self.rng.uniform(self.costmap.bounds[0], self.costmap.bounds[1]), self.rng.uniform(self.costmap.bounds[2], self.costmap.bounds[3]))
             nearest_node = min(node_list, key=lambda p: math.dist(p, rand_node))
-            if self.costmap.segment_free(nearest_node, rand_node, min_clearance=self.clearance, step=0.001):
+            if self.costmap.segment_free(nearest_node, rand_node, min_clearance=self.clearance):
                 node_list.append(rand_node)
                 tree_edges.append((nearest_node,rand_node))
-                print("added node: ",rand_node)
+                nodes += 1
 
+                if self.star:
+                    count = len(node_list)
+                    radius = min(self.rewire_radius_max,
+                                 gamma * math.sqrt(math.log(count) / count))
+                    near = [p for p in node_list[:-1]
+                            if math.dist(p, rand_node) <= radius]
+
+                    # choose the cheapest collision-free parent
+                    parent[rand_node] = nearest_node
+                    for p in sorted(near, key=lambda p: cost(p) + math.dist(p, rand_node)):
+                        if p == nearest_node or self.costmap.segment_free(p, rand_node, min_clearance=self.clearance):
+                            parent[rand_node] = p
+                            break
+
+                    # rewire neighbours through the new node if that's cheaper
+                    new_cost = cost(rand_node)
+                    for p in near:
+                        if new_cost + math.dist(rand_node, p) < cost(p) and self.costmap.segment_free(rand_node, p, min_clearance=self.clearance):
+                            parent[p] = rand_node
+
+                    continue   # skip the early goal check and break
+                
                 if self.costmap.segment_free(goal, rand_node, min_clearance=self.clearance):
                     node_list.append(goal)
                     tree_edges.append((rand_node, goal))
-                    print("Found goal!")
 
                     path = [goal]
                     target_pt = goal
@@ -97,24 +141,26 @@ class RRTPlanner(GlobalPlanner):
                                 target_pt = edge[0]
 
                     path.reverse()
+                    status = PlanStatus.OK
                     break
-
-
-            # new_node = self.steer(nearest_node, rand_node)
-
-            # if self.is_collision_free(new_node):
-            #     neighbors = self.find_neighbors(new_node)
-            #     new_node = self.choose_parent(neighbors, nearest_node, new_node)
-            #     self.node_list.append(new_node)
-
-            # if self.reached_goal(new_node):
-            #     self.path = self.generate_final_path(new_node)
-            #     self.goal_reached = True
-            #     return
-            
-        results = PlanResult(path = path,status = PlanStatus.OK)
-        results.info = {"iterations": 1500, 
-                        "nodes": 900, 
+        
+        if self.star:
+            for p in sorted(node_list, key=lambda p: cost(p) + math.dist(p, goal)):
+                if self.costmap.segment_free(p, goal, min_clearance=self.clearance):
+                    parent[goal] = p
+                    n = goal
+                    path = []
+                    while n is not None:
+                        path.append(n)
+                        n = parent[n]
+                    path.reverse()
+                    status = PlanStatus.OK
+                    break
+            tree_edges = [(p, c) for c, p in parent.items() if p is not None]
+        
+        results = PlanResult(path = path,status = status)
+        results.info = {"iterations": iterations, 
+                        "nodes": nodes, 
                         "tree_edges": tree_edges}
         return results
 
