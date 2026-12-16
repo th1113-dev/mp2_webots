@@ -145,6 +145,16 @@ class Navigator:
             self.overlay.set_plan(path, tree_edges, self.planner_name)
             self._draw(pose, scan, carrot)        # trail + map overlay, every step
         """
+        pose = self.robot.get_pose()
+        print("the pose is = ", pose)
+        result = self.planners[self.planner_name].plan(pose[:2], self.goal)
+        path = result.path
+        tree_edges = result.info["tree_edges"]
+
+        self.viz.draw_path(path, self.planner_name)
+        self.viz.draw_tree(tree_edges)
+        # trail + map overlay, every step
+ 
         if self.state in TERMINAL:
             self.robot.stop()
             self._draw(self.robot.get_true_pose(), None)
