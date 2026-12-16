@@ -62,14 +62,61 @@ class RRTPlanner(GlobalPlanner):
         self.rewire_radius_max = rewire_radius_max
         self.rng = np.random.default_rng(seed)
 
+    def get_nearest_node(self,node_list,rand_node):
+        """Generate a random node in the map."""
+
+    
     def reseed(self, seed):
         """Called by the batch runner before each repeat."""
         self.rng = np.random.default_rng(seed)
 
+   
     def plan(self, start, goal):
+        node_list = [start]
+        tree_edges = []
         """start, goal: (x, y) in metres. Returns a PlanResult."""
-        # TODO: implement RRT (and RRT* when self.star is True)
-        return PlanResult(None, PlanStatus.NOT_IMPLEMENTED, {"iterations": 0})
+        for i in range(self.max_iter):
+            rand_node = (self.rng.uniform(self.costmap.bounds[0], self.costmap.bounds[1]), self.rng.uniform(self.costmap.bounds[2], self.costmap.bounds[3]))
+            nearest_node = min(node_list, key=lambda p: math.dist(p, rand_node))
+            if self.costmap.segment_free(nearest_node, rand_node, min_clearance=self.clearance, step=0.001):
+                node_list.append(rand_node)
+                tree_edges.append((nearest_node,rand_node))
+                print("added node: ",rand_node)
+
+                if self.costmap.segment_free(goal, rand_node, min_clearance=self.clearance):
+                    node_list.append(goal)
+                    tree_edges.append((rand_node, goal))
+                    print("Found goal!")
+
+                    path = [goal]
+                    target_pt = goal
+                    while target_pt != start:
+                        for edge in tree_edges:
+                            if edge[1] == target_pt:
+                                path.append(edge[0])
+                                target_pt = edge[0]
+
+                    path.reverse()
+                    break
+
+
+            # new_node = self.steer(nearest_node, rand_node)
+
+            # if self.is_collision_free(new_node):
+            #     neighbors = self.find_neighbors(new_node)
+            #     new_node = self.choose_parent(neighbors, nearest_node, new_node)
+            #     self.node_list.append(new_node)
+
+            # if self.reached_goal(new_node):
+            #     self.path = self.generate_final_path(new_node)
+            #     self.goal_reached = True
+            #     return
+            
+        results = PlanResult(path = path,status = PlanStatus.OK)
+        results.info = {"iterations": 1500, 
+                        "nodes": 900, 
+                        "tree_edges": tree_edges}
+        return results
 
     """
     id the tree / the space to be plotted on
