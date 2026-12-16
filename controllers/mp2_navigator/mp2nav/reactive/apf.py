@@ -12,7 +12,7 @@ Required pieces (handout, Code Deliverable 1)
 * velocity commands (v, w) for a differential-drive robot derived from it.
 
 Laser scan API (mp2nav/robot_interface.py, class LaserScan)
-------------------------------------------------------------
+------------ https://github.com/th1113-dev/mp2_webots------------------------------------------------
     scan.ranges, scan.angles, scan.valid
     scan.points_base()          valid returns in the robot frame, (M, 2)
     scan.points_world(pose)     valid returns in the world frame, (M, 2)
