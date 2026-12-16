@@ -58,71 +58,83 @@ class AStarPlanner(GlobalPlanner):
 
 
         """
+        # print(f" this is a test: {self.costmap.bounds[0]}")
+        # NOTE test successful - I can access the coords using bounds
 
-        xs, ys = start
-        xg, yg = goal
+        parent = {start:None}
+        status = PlanStatus.NO_PATH
+        path = None
+        expanded = 0
+        points = self.costmap.bounds
+        Nodes_wait =[start] #Put nodes that haven't been seen/evaluated here
+        Nodes_eval = [] # putting nodes that have been evaluated here. Start goes here first. I'll figure out how to append later
 
-        Nodes_wait = [start] # putting nodes that have been evaluated here. Start goes here first. I'll figure out how to append later
+        for points in points:
+           Nodes_wait.append((points))
 
-        Nodes_eval =[] #Put nodes that haven't been seen/evaluated here
+        def g_val(n): # cost similar to Jen's cost 
+           g = 0.0
+           while n != start:
+              ix, iy = self.costmap.world_to_grid(n)
+              g += math.dist(n, parent[n]) + self.costmap.cost[iy,ix]
+              # NOTE above, I'm using distance + cost from costmap (Hoping it works despite switched y and x)
+              if self.costmap.inbounds[ix, iy] == True:
+                  g += math.inf # just for insurance, I'm making it so that the costs of the obstacles and boundaries are too expensive
+              n = parent[n]
+           return g
 
-        chosen_p = [start] # list of nodes the robot will travel to. May be unnecessary here
+        def h_val(n):
+           h = math.dist(goal, start)
+           while n != start:
+              h = math.dist(goal, parent[n])
+              n = parent[n]
+           return h
 
-        h_start = math.sqrt((xg - xs)**2 + (yg - ys)**2) # Using the principles from Robotics, visions and controls. The Euclidean dist is the heuristic - as the crow flies
-        # above is the initial heuristic (Start --> goal). i'll adjust later if its cooked, but the book says it's ok :DDDD
-
-        g_start = 0 # initial cost from start. I need to figure out how to implement costs in the future
-
-        f_start = g_start + h_start # initial cost from the start point. Gods help me I hope this is correct
-
-        g_all = []
-
-        for n in range(len(Nodes_wait)): #this may all actually be the h in between instead (If so, change to be better)
-          g_current =[]
-          for i in range(n+1 <= len(Nodes_wait)):
-                g_2neighbors = math.sqrt((Nodes_wait[i,0] - Nodes_wait[n,0])**2 + (Nodes_wait[i, 1] - Nodes_wait[n,1])**2)
-                g_current.append(g_2neighbors)
-          g_all.append([g_current])
-          # the above is me making a long list of costs between 
-
-        while Nodes_wait: # trying to see if I can do this 
-          min_index = min(g_all) # hopefully getting the index of the cheapest node - possible issue: min not seeing all parts of the index
-          cheapest = Nodes_wait[min_index] # need to edit this to choose the one with the lowest f-val
-          g_cheapest = g_all[n,i] # NOTE : Wrong here - need to find a way to find the current cheapest from all of g_all ()
-      
-          xc,yc = cheapest
-
-
-          if cheapest == goal:
-            chosen_p.append(goal)
-            return chosen_p
-          
-          yeah_bruh = Nodes_eval.append(Nodes_wait.pop(cheapest)) # Seeing if I can put the new cheapest nodes into the evaluated pile
+        def neighbors(n):
+           nearest = []
+           for points in points:
+            nearest.append(min(math.dist(parent[n], (points[0], points[1]))))
+           return nearest
 
 
-          for neighbor in Nodes_eval: # may need to switch this to Nodes_wait - The OG used a helper function to get valid neighbors here
-              if neighbor in Nodes_wait:
-                continue
-
-              #xn, yn = neighbor
-
-              h_cheapest = math.sqrt((xg - xc)**2 + (yg - yc)**2) #Wrong. Need to make this between the next node and the current one
-
-              g_next = g_cheapest + h_cheapest #NOTE need to find a way to get the current cost from g_all or something
-
-              chosen_p.append(yeah_bruh)
-
-              cost += g_next
-
-          # NOTE: Example: ..foldername.file allows us to access shit from above. I just saw that shiiii in the local control folder somewhere. This could make our lives easier
-        return (cost, chosen_p)
         
-            
-           
+        # Using the principles from Robotics, visions and controls. The Euclidean dist is the heuristic - as the crow flies
+        # above is the initial heuristic (Start --> goal). i'll adjust later if its cooked, but the book says it's ok :DDDD
+        
+
+        if not self.costmap.is_free(start[0],start[1]):
+            return PlanResult(path = None,status = PlanStatus.START_OCCUPIED,info = None)
+                
+        if not self.costmap.is_free(goal[0],goal[1]):
+            return PlanResult(path = None,status = PlanStatus.GOAL_OCCUPIED,info = None)
+        # The above is to ensure goal and start are not occupied
+
+        for i in range(len(self.costmap.width)): # may need to change
+          f = []
+          h = h_val(i)
+          g = g_val(i)
+          neighbors = neighbors(i)
+          
+          for n in range(len(neighbors)):
+             f.append(h + g)
+          cheapest = min(f)
+          expanded += f[cheapest]
+          parent = neighbors[cheapest]
+          path.append(parent)
 
 
-      
 
+          # NOTE I need to: Access the points and select neighbors, select best neighbor from costs, reiterate until I hit the goal
+
+          
+
+          
+          result = PlanResult(path=path, status=status)
+          result.info = {'expansions': expanded}
+
+          return result
+
+          
 
 
         return PlanResult(None, PlanStatus.NOT_IMPLEMENTED, {"expanded": 0})
