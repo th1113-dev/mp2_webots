@@ -59,8 +59,6 @@ class AStarPlanner(GlobalPlanner):
 
         """
 
-
-        verdict = GlobalPlanner.plan(self, start, goal)
         xs, ys = start
         xg, yg = goal
 
@@ -79,54 +77,45 @@ class AStarPlanner(GlobalPlanner):
 
         g_all = []
 
-           
-        if verdict == "GOAL_OCCUPIED":
-          return print("Failure - Code.GO")
-        elif verdict == "START_OCCUPIED":
-          return print("Failure - Code.SO")
-        elif verdict == "NO_PATH":
-          return print("Failure - Code.NP")
+        for n in range(len(Nodes_wait)): #this may all actually be the h in between instead (If so, change to be better)
+          g_current =[]
+          for i in range(n+1 <= len(Nodes_wait)):
+                g_2neighbors = math.sqrt((Nodes_wait[i,0] - Nodes_wait[n,0])**2 + (Nodes_wait[i, 1] - Nodes_wait[n,1])**2)
+                g_current.append(g_2neighbors)
+          g_all.append([g_current])
+          # the above is me making a long list of costs between 
 
-        while verdict == "OK": #this may make an infinite loop. I think I can get away with deleting this in a bit after the first test
-           for n in range(len(Nodes_wait)): #this may all actually be the h in between instead (If so, change to be better)
-              g_current =[]
-              for i in range(n+1 <= len(Nodes_wait)):
-                    g_2neighbors = math.sqrt((Nodes_wait[i,0] - Nodes_wait[n,0])**2 + (Nodes_wait[i, 1] - Nodes_wait[n,1])**2)
-                    g_current.append(g_2neighbors)
-              g_all.append([g_current])
-              # the above is me making a long list of costs between 
-
-           while Nodes_wait: # trying to see if I can do this 
-              min_index = min(g_all) # hopefully getting the index of the cheapest node - possible issue: min not seeing all parts of the index
-              cheapest = Nodes_wait[min_index] # need to edit this to choose the one with the lowest f-val
-              g_cheapest = g_all[n,i] # NOTE : Wrong here - need to find a way to find the current cheapest from all of g_all ()
-         
-              xc,yc = cheapest
+        while Nodes_wait: # trying to see if I can do this 
+          min_index = min(g_all) # hopefully getting the index of the cheapest node - possible issue: min not seeing all parts of the index
+          cheapest = Nodes_wait[min_index] # need to edit this to choose the one with the lowest f-val
+          g_cheapest = g_all[n,i] # NOTE : Wrong here - need to find a way to find the current cheapest from all of g_all ()
+      
+          xc,yc = cheapest
 
 
-              if cheapest == goal:
-                chosen_p.append(goal)
-                return chosen_p
-              
-              yeah_bruh = Nodes_eval.append(Nodes_wait.pop(cheapest)) # Seeing if I can put the new cheapest nodes into the evaluated pile
+          if cheapest == goal:
+            chosen_p.append(goal)
+            return chosen_p
+          
+          yeah_bruh = Nodes_eval.append(Nodes_wait.pop(cheapest)) # Seeing if I can put the new cheapest nodes into the evaluated pile
 
 
-              for neighbor in Nodes_eval: # may need to switch this to Nodes_wait - The OG used a helper function to get valid neighbors here
-                 if neighbor in Nodes_wait:
-                    continue
+          for neighbor in Nodes_eval: # may need to switch this to Nodes_wait - The OG used a helper function to get valid neighbors here
+              if neighbor in Nodes_wait:
+                continue
 
-                 #xn, yn = neighbor
+              #xn, yn = neighbor
 
-                 h_cheapest = math.sqrt((xg - xc)**2 + (yg - yc)**2) #Wrong. Need to make this between the next node and the current one
+              h_cheapest = math.sqrt((xg - xc)**2 + (yg - yc)**2) #Wrong. Need to make this between the next node and the current one
 
-                 g_next = g_cheapest + h_cheapest #NOTE need to find a way to get the current cost from g_all or something
+              g_next = g_cheapest + h_cheapest #NOTE need to find a way to get the current cost from g_all or something
 
-                 chosen_p.append(yeah_bruh)
+              chosen_p.append(yeah_bruh)
 
-                 cost += g_next
+              cost += g_next
 
-              # NOTE: Example: ..foldername.file allows us to access shit from above. I just saw that shiiii in the local control folder somewhere. This could make our lives easier
-           return (cost, chosen_p)
+          # NOTE: Example: ..foldername.file allows us to access shit from above. I just saw that shiiii in the local control folder somewhere. This could make our lives easier
+        return (cost, chosen_p)
         
             
            
