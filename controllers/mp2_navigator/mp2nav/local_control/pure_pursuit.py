@@ -81,7 +81,23 @@ class PurePursuit(PathFollower):
 
             print("Node", i, " is at ", self.path[i], " at ", node_times[i], " time")
 
-        nearest_wypt_idx = np.argmin(waypoint_list, key=lambda p: math.dist(p, pose[0:1]))
+        print("(x,y) is ", pose, "?")
+        print(type(waypoint_list))
+        print(type(waypoints[0]))
+        print(waypoints)
+        pose_list = np.asarray(pose)
+        print(">>", pose_list)
+        wypt_list = np.array(waypoint_list)
+        print(">", wypt_list[0,0])
+
+        distances = []
+        for j in wypt_list:
+            dist = math.dist(wypt_list[0,j],pose[:2])
+            distances.append(dist)
+
+        #nearest_wypt_idx = min(math.dist(pose_list[:2], key=lambda p: wypt_list[p]))
+        # print("the index is ", nearest_wypt_idx)
+        nearest_wypt_idx = np.argmin(distances)
         nearest_wypt_time = waypoint_times[nearest_wypt_idx]
 
         print("t = ", nearest_wypt_time)
@@ -95,5 +111,5 @@ class PurePursuit(PathFollower):
         w = self.v_desired * kappa
 
         self.debug["carrot"] = carrot
-        
+
         return (self.v_desired, w)
