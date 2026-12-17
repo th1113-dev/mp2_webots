@@ -156,6 +156,7 @@ class Navigator:
         path = outcome.path
         dist2goal = dist(pose, self.goal) 
         tree_edges = outcome.info["tree_edges"]
+        carrot = None # NOTE I'm not sure why it's saying it's not being used???
         #VARIABLES NEEDED
 
         # RRT testing stuff - NOTE: CHECK TO DELETE LATER
@@ -231,6 +232,50 @@ class Navigator:
             self.state = FOLLOWING
             self._say("Plan: SUCCESSFUL - Mode: FOLLOWING - Depression: CURED") # NOTE - Change this later. May be concerning
         #PLANNING ++++++++++++++++++++++++++++++++++++++++++++
+
+
+        # Following state stuff
+        # FOLLOWING STATE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        if self.state == FOLLOWING:
+           
+            position = np.asarray(pose[:2])
+            points = np.asarray(self.path)
+            deviation = math.inf
+
+            for i in range(len(points) - 1):
+                forward = points[i+1]-points[i] # Looks forward to see the distance between a point and the next
+                drift = forward**2 # NOTE is this correct?
+
+                if drift < 1e-5: # NOTE Tight, tight fuckin tolerance - edit to be tighter or looser as needed
+                    closest = points[i]
+                else:
+                    correction = np.dot(position - points[i], forward) / drift # Need to see if this is correct for the correction
+                    correction = np.clip(correction, 0.0, 1.0) 
+                    closest = points[i] + correction*forward #New point ahead of the current
+
+                deviation = min(deviation, np.linalg.norm(position - closest))
+
+            stuck = (mission_time - self._progress_time >= self.p["stuck"])
+            lost = (deviation > self.p["max dev"])
+
+            # Replan if stuck or too far from the path
+            if stuck or lost:
+                if self.replans < self.p["max_replans"]:
+                    self.replans += 1
+                    self.state = PLANNING
+                    self.robot.stop()
+                    self._say("Awww, Dang it! - Mode: PLANNING")
+                    self._draw(pose, scan)
+                    return self.state
+                else:              
+                    self.abort("STUCK", "I can't do this anymore...")
+                    self._draw(pose, scan)
+                    return self.state
+
+            follow = self.followers[self.follower_name]
+            v, w = follow.compute(pose, scan, self.robot.dt)
+            carrot = follow.debug.get("carrot")
+        # FOLLOWING STATE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
        
         
