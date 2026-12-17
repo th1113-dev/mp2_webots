@@ -61,5 +61,36 @@ class PurePursuit(PathFollower):
 
     def compute(self, pose, scan, dt):
         """Return (v, w) for the current pose (x, y, theta)."""
-        # TODO
-        return 0.0, 0.0
+        print("Pure Pursuit sees ", self.path, " as path")
+        
+        node_times = [0.0]
+        waypoint_list = []
+        waypoint_times = [0.0]
+
+
+
+        for i in range(len(self.path) - 1): # To compute the time at which we arrive at each node stored in an array "node_times"
+            timeatnodes = math.dist(self.path[i], self.path[i+1]) / self.v_desired
+            node_times.append(timeatnodes + node_times[i])
+
+            waypoints = np.linspace(self.path[i], self.path[i+1], num = 50)
+            waypoint_list.append(waypoints)
+            timeatwypts = np.linspace(node_times[i], node_times[i+1], num = 50)
+            waypoint_times.append(timeatwypts)
+
+            print("Node", i, " is at ", self.path[i], " at ", node_times[i], " time")
+
+        nearest_wypt_idx = np.argmin(waypoint_list, key=lambda p: math.dist(p, pose[0:1]))
+        nearest_wypt_time = waypoint_times[nearest_wypt_idx]
+
+        print("t = ", nearest_wypt_time)
+
+        carrot_time = nearest_wypt_time + self.lookahead_time
+        nearest_carrot_idx = np.argmin(waypoint_times, key=lambda p: math.dist(p, carrot_time))
+        carrot = waypoint_list[nearest_carrot_idx]
+
+        (x_r, y_r) = to_robot_frame(pose, carrot)
+        kappa = 2 * y_r / (x_r^2 + y_r^2)
+        w = self.v_desired * kappa
+
+        return (self.v_desired, w)
