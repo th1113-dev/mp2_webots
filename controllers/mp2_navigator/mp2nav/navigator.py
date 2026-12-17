@@ -199,7 +199,7 @@ class Navigator:
 
 
         #Planning state stuff below
-        #PLANNING ++++++++++++++++++++++++++++++++++++++++++++++
+        #PLANNING ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         if self.state == PLANNING:
             
             self.robot.stop() # Putting on the thinking cap
@@ -231,12 +231,12 @@ class Navigator:
 
             self.state = FOLLOWING
             self._say("Plan: SUCCESSFUL - Mode: FOLLOWING - Depression: CURED") # NOTE - Change this later. May be concerning
-        #PLANNING ++++++++++++++++++++++++++++++++++++++++++++
+        #PLANNING ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 
         # Following state stuff
-        # FOLLOWING STATE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        if self.state == FOLLOWING:
+    # FOLLOWING ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        elif self.state == FOLLOWING:
 
             # NOTE - My friend from California called me and I showed him this gross monstrosity - He noted a few things I'm gonna test
             # Sorry if this breaks your tests, Jen 
@@ -277,14 +277,15 @@ class Navigator:
                 
             v, w = follow.compute(pose, scan, self.robot.dt)
             carrot = follow.debug.get("carrot")
-        # FOLLOWING STATE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        # FOLLOWING ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-        # REACTIVE STATE
+        # REACTIVE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
         elif self.state == REACTIVE:
-            
+
             v, w = self.reactive.compute(pose, scan, self.goal)
 
         return self.state
+        # REACTIVE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
         
 
