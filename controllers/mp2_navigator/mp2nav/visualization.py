@@ -89,7 +89,7 @@ class SceneViz:
             k = len(pts)
             pts += [a, b]
             idx += [k, k + 1, -1]
-        self._lineset("MP2_TREE", pts, idx, (0.62, 0.62, 0.62), self.Z)
+        self._lineset("MP2_TREE", pts, idx, (0, 0, 1), self.Z)
 
     def clear_plan(self):
         self._remove("MP2_PATH")
