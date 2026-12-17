@@ -152,21 +152,24 @@ class Navigator:
         clearance = self.costmap.clearance(Tpose[0], Tpose[1]) 
         scan = self.robot.get_scan()
         mission_time = self.robot.time
-        result = self.planners[self.planner_name].plan(pose[:2], self.goal)
-        path = result.path
+        outcome = self.planners[self.planner_name].plan(pose[:2], self.goal)
+        path = outcome.path
         dist2goal = dist(pose, self.goal) 
-        tree_edges = result.info["tree_edges"]
+        tree_edges = outcome.info["tree_edges"]
         #VARIABLES NEEDED
 
-        # RRT testing stuff
+        # RRT testing stuff - NOTE: CHECK TO DELETE LATER
         self.viz.draw_path(path, self.planner_name)
         self.viz.draw_tree(tree_edges)
         # trail + map overlay, every step
 
         # NOTE IF BUGS APPEAR, CHECK self.p AND SEE IF I HAD TOO MUCH FUN WITH THE NAMES
 
-        # SOME BASIC SUCCESS AND FAILURE PARAMS BELOW: 
+        # NOTE GENERAL - Need to check and see if I can initialize the viz, recorder, and overlay stuff even needs to be initialized with if
+        # Idk, it worked first time. Gonna mess around and see what breaks
 
+
+        #Some basic success/failure stuff below
         #BASIC_SUCCESS/FAILURE - Doing this for organization
         if self.state in TERMINAL:
             self.robot.stop()
@@ -192,6 +195,45 @@ class Navigator:
             self._draw(pose, scan)
             return self.state
         #BASIC_SUCCESS/FAILURE
+
+
+        #Planning state stuff below
+        #PLANNING ++++++++++++++++++++++++++++++++++++++++++++++
+        if self.state == PLANNING:
+            
+            self.robot.stop() # Putting on the thinking cap
+
+            start_plan_timer = time.perf_counter() #
+            t_plan =  -(start_plan_timer - mission_time) # NOTE - IF THE PLANNING TIME IS MESSED UP, CHECK THIS
+
+            if self.recorder:
+                self.recorder.log_plan(path, t_plan ,self.replans > 0)
+        
+            if self.viz and self.p["Tree time!"]: # NOTE - I'm starting to think I don't need to initialize this much. Check later.
+                if tree_edges:
+                    self.viz.draw_tree(tree_edges) 
+
+            if not outcome.ok: # Plan check - Can we do it?
+                self.abort("UNREACHABLE", "Plan unsuccessful... **Thinking hat off**")
+                self._draw(pose, scan)
+                return self.state
+
+            self.path = path
+            follow = self.followers[self.follower_name]
+
+            follow.set_path(self.path) # Follow the new path found - WE GOT ONE
+
+            if self.viz: # Shows what's going on with the stuff and how it's following 
+                self.viz.draw_path(self.path, self.planner_name)
+            if self.overlay:
+                self.overlay.set_plan(self.path,tree_edges,self.planner_name)
+
+            self.state = FOLLOWING
+            self._say("Plan: SUCCESSFUL - Mode: FOLLOWING - Depression: CURED") # NOTE - Change this later. May be concerning
+        #PLANNING ++++++++++++++++++++++++++++++++++++++++++++
+
+       
+        
 
     # -------------------------------------------------------------------
     def _draw(self, pose, scan, carrot=None):
