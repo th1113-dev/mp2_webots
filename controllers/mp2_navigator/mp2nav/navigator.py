@@ -156,7 +156,7 @@ class Navigator:
         path = outcome.path
         dist2goal = dist(pose, self.goal) 
         tree_edges = outcome.info["tree_edges"]
-        carrot = None # NOTE I'm not sure why it's saying it's not being used???
+        carrot = None
         #VARIABLES NEEDED
 
         # RRT testing stuff - NOTE: CHECK TO DELETE LATER
@@ -235,31 +235,34 @@ class Navigator:
 
 
         # Following state stuff
-        # FOLLOWING STATE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        # FOLLOWING STATE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         if self.state == FOLLOWING:
-           
-            position = np.asarray(pose[:2])
-            points = np.asarray(self.path)
-            deviation = math.inf
 
-            for i in range(len(points) - 1):
-                forward = points[i+1]-points[i] # Looks forward to see the distance between a point and the next
-                drift = np.dot(forward,forward) # NOTE is this correct?
+            # NOTE - My friend from California called me and I showed him this gross monstrosity - He noted a few things I'm gonna test
+            # Sorry if this breaks your tests, Jen 
+            print(path) # I was told that I may have this value already and I'm pissed bruh
+            print(type(path))
+            dev_check= 1000 # NOTE The deviation might be a little off
+            # NOTE - ADVICE FROM JEFF - Check out the variables forward and the deviation based on that
+            #The values need to be a bit nicer. Need to clean this up a bit so I can at least explain it better
 
-                if drift < 1e-9: # NOTE Tight, tight fuckin tolerance - edit to be tighter or looser as needed
-                    closest = points[i]
+            for i in range(len(path) - 1):
+                look_ahead = path[i+1]-path[i] # Looks forward to see the distance between a point and the next
+
+                if wander < 1e-9: # NOTE Tight, tight fuckin tolerance - edit to be tighter or looser as needed
+                    closest = path[i]
                 else:
-                    correction = np.dot(position - points[i], forward) / drift # Need to see if this is correct for the correction
+                    correction = np.dot( - path[i], look_ahead) /  # Need to see if this is correct for the correction
                     correction = np.clip(correction, 0.0, 1.0) 
-                    closest = points[i] + correction*forward #New point ahead of the current
+                    closest = path[i] + correction*look_ahead #New point ahead of the current
 
-                deviation = min(deviation, np.linalg.norm(position - closest))
+            print("END DEBUGGING")
+            
 
             stuck = (t_plan >= self.p["stuck_time_s"])
-            lost = (deviation > self.p["max_deviation"])
+            lost = (dev_check > self.p["max_deviation"])
 
-            # Replan if stuck or too far from the path
-            if stuck or lost:
+            if stuck or lost: # NOTE - edit the deviation. Something seems weirdly off but I have no idea what it is
                 if self.replans < self.p["max_replans"]:
                     self.replans += 1
                     self.state = PLANNING
@@ -271,11 +274,17 @@ class Navigator:
                     self.abort("STUCK", "I can't do this anymore...")
                     self._draw(pose, scan)
                     return self.state
-
-            follow = self.followers[self.follower_name]
+                
             v, w = follow.compute(pose, scan, self.robot.dt)
             carrot = follow.debug.get("carrot")
         # FOLLOWING STATE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        # REACTIVE STATE
+        elif self.state == REACTIVE:
+            
+            v, w = self.reactive.compute(pose, scan, self.goal)
+
+        return self.state
 
         
 
