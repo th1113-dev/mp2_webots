@@ -164,8 +164,6 @@ class Navigator:
         self.viz.draw_tree(tree_edges)
         # trail + map overlay, every step
 
-        # NOTE IF BUGS APPEAR, CHECK self.p AND SEE IF I HAD TOO MUCH FUN WITH THE NAMES
-
         # NOTE GENERAL - Need to check and see if I can initialize the viz, recorder, and overlay stuff even needs to be initialized with if
         # Idk, it worked first time. Gonna mess around and see what breaks
 
@@ -176,10 +174,13 @@ class Navigator:
             self.robot.stop()
             self._draw(self.robot.get_true_pose(), None)
             return self.state
-            if self.state == IDLE and mission_time == 0.0:
+           
+        if self.state == IDLE and mission_time == 0.0:
                 self.state = PLANNING
                 return self.state
-            elif self.state == IDLE and mission_time != 0.0:
+        elif self.state == IDLE and mission_time != 0.0:
+                self.state = REACTIVE
+                return self.state
                 
 
         if self.robot.in_collision(): # Collision checker and reaction ---> (Death)
@@ -211,6 +212,7 @@ class Navigator:
 
             start_plan_timer = time.perf_counter() #
             t_plan =  -(start_plan_timer - mission_time) # NOTE - IF THE PLANNING TIME IS MESSED UP, CHECK THIS
+            print(f'planning time>> {t_plan}')
 
             if self.recorder:
                 self.recorder.log_plan(path, t_plan ,self.replans > 0)
@@ -243,6 +245,7 @@ class Navigator:
     # FOLLOWING ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         elif self.state == FOLLOWING:
 
+            print("START DEBUGGING")
             # NOTE - My friend from California called me and I showed him this gross monstrosity - He noted a few things I'm gonna test
             # Sorry if this breaks your tests, Jen 
             print(path) # I was told that I may have this value already and I'm pissed bruh
@@ -253,15 +256,18 @@ class Navigator:
 
             for i in range(len(path) - 1):
                 look_ahead = path[i+1]-path[i] # Looks forward to see the distance between a point and the next
-
+            # Trying to define wander because I had the equation for deviation and stuff wrong from the equation I had
+            # I'll fix you soon drift/wander... I promiseS
                 if wander < 1e-9: # NOTE Tight, tight fuckin tolerance - edit to be tighter or looser as needed
                     closest = path[i]
                 else:
-                    correction = np.dot( - path[i], look_ahead) /  # Need to see if this is correct for the correction
+                    correction = np.dot( - path[i], look_ahead) / wander # Need to see if this is correct for the correction
+                    # NOTE Future Theo - THis is the inner product of the path, the look ahead distance and the amount of wander/drift.
+                    # Check math for correctness. Weird errors were popping up in Jen's test last night and this morning
                     correction = np.clip(correction, 0.0, 1.0) 
                     closest = path[i] + correction*look_ahead #New point ahead of the current
 
-            print("END DEBUGGING")
+            print("END DEBUGGING - YOU DID IT")
             
 
             stuck = (t_plan >= self.p["stuck_time_s"])
@@ -285,7 +291,7 @@ class Navigator:
         # FOLLOWING ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
         # REACTIVE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-        elif self.state == REACTIVE:
+        elif self.state == REACTIVE: # NOTE So far, nothing I see triggers reactive inside here. Mainly in APF
            
             if dist2goal <= self.p["goal_tolerance"]: # Success check (HORRAY!!!!)
                         if self.recorder: # NOTE The fuck? - tried this and it worked??? FUTURE THEO - CHECK THIS SHIIIII
