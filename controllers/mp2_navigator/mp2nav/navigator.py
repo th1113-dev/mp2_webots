@@ -281,8 +281,25 @@ class Navigator:
 
         # REACTIVE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
         elif self.state == REACTIVE:
+           
+            if dist2goal <= self.p["goal_tolerance"]: # Success check (HORRAY!!!!)
+                        if self.recorder: # NOTE The fuck? - tried this and it worked??? FUTURE THEO - CHECK THIS SHIIIII
+                            self.recorder.log(mission_time, Tpose, self.robot.cmd, clearance)
+                        self.abort("SUCCEEDED", "**CONFETTI** - Robot has reached goal")
+                        self._draw(pose, scan)
+                        return self.state
+            elif stuck == True:
+                self.abort("FAILED", "Stuck in local minima")
 
+            self._draw(pose, scan)
             v, w = self.reactive.compute(pose, scan, self.goal)
+            v_control = np.clip(v, 0.0,0.22) #Speed can either be none or its max at 0.22m/s
+            w_control = np.clip(w,0.0,2.84) #Angular velocity can either be 0 or 2.84 rads/s
+
+            self.robot.set_cmd_vel(v_control,w_control)
+
+            if self.recorder:
+                self.recorder.log(mission_time, Tpose, self.robot.cmd, clearance)
 
         return self.state
         # REACTIVE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
