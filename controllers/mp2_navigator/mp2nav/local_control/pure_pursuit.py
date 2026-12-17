@@ -57,9 +57,13 @@ class PurePursuit(PathFollower):
     def reset(self):
         """Called by set_path(): reset progress along the new path."""
         # TODO
+    
         pass
 
     def compute(self, pose, scan, dt):
         """Return (v, w) for the current pose (x, y, theta)."""
+
+
+
         # TODO
         return 0.0, 0.0

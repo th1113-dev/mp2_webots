@@ -29,10 +29,20 @@ Check a popped cell against a closed set -- the heap will hold stale entries.
 
 import heapq  # noqa: F401
 import math  # noqa: F401
+import numpy as np
 
 from .base import GlobalPlanner, PlanResult, PlanStatus
 
+class Node:
 
+   def __init__(self, coords=(None,None)):
+      self.Coords = coords
+      self.costs = math.inf
+      self.explored = False
+   
+
+
+   
 class AStarPlanner(GlobalPlanner):
     name = "astar"
 
@@ -42,7 +52,6 @@ class AStarPlanner(GlobalPlanner):
         self.simplify = simplify            # optionally drop collinear points from the result
 
     #def Nodes(coords) # may need to make a function that MAKES nodes. Holy crud
-
 
     def plan(self, start, goal):
         """start, goal: (x, y) in metres. Returns a PlanResult."""
@@ -60,12 +69,38 @@ class AStarPlanner(GlobalPlanner):
         """
         # print(f" this is a test: {self.costmap.bounds[0]}")
         # NOTE test successful - I can access the coords using bounds
+        min_x = self.costmap.bounds[0]
+        max_x = self.costmap.bounds[1]
+        min_y = self.costmap.bounds[2]
+        max_y = self.costmap.bounds[3]
 
-        parent = {start:None}
+        dimension = 10
+        x = np.linspace(min_x, max_x, dimension)
+        y = np.linspace(min_y, max_y, dimension)
+        grid_x, grid_y = np.meshgrid(x,y) # hehehe griddy
+        Node_grid = np.empty((dimension,dimension), dtype=object) 
+
+        for i in range(dimension):
+           for j in range(dimension):
+              Node_grid[i,j] = Node((grid_x[i,j], grid_y[i,j]))
+
+        # print(Node_grid)
+
+        def explore_node(self, Node_grid, dimension, point):
+           Node_grid[point].explored = True
+           x,y = point
+           if x < dimension-1:
+              coords = Node_grid[x+1,y].coords
+              
+              
+              
+
+
         status = PlanStatus.NO_PATH
-        path = None
+        path = None # List of tuples
         expanded = 0
         points = self.costmap.bounds
+        print(points)
         Nodes_wait =[start] #Put nodes that haven't been seen/evaluated here
         Nodes_eval = [] # putting nodes that have been evaluated here. Start goes here first. I'll figure out how to append later
 
@@ -109,20 +144,29 @@ class AStarPlanner(GlobalPlanner):
             return PlanResult(path = None,status = PlanStatus.GOAL_OCCUPIED,info = None)
         # The above is to ensure goal and start are not occupied
 
-        for i in range(len(self.costmap.width)): # may need to change
+        for i in range(self.costmap.width): # may need to change
+
           f = []
+          print(f"this is part 1 to see if the parent changes: {parent}")
           h = h_val(i)
           g = g_val(i)
           neighbors = neighbors(i)
           
           for n in range(len(neighbors)):
              f.append(h + g)
+
           cheapest = min(f)
+          print(f'this is the test of the index of the cheapest: {cheapest}')
           expanded += f[cheapest]
+          print(f"this is to test if the expansion works: {expanded}")
           parent = neighbors[cheapest]
+          print(f"this is part 2 of the test to see if the parent changed: {parent}")
           path.append(parent)
 
-
+          if parent == goal:
+             status = PlanStatus.OK
+          elif parent != goal and i == self.costmap.width:
+             status = PlanStatus.NO_PATH
 
           # NOTE I need to: Access the points and select neighbors, select best neighbor from costs, reiterate until I hit the goal
 

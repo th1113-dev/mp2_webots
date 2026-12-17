@@ -145,25 +145,53 @@ class Navigator:
             self.overlay.set_plan(path, tree_edges, self.planner_name)
             self._draw(pose, scan, carrot)        # trail + map overlay, every step
         """
+        # VARIABLES NEEDED
         pose = self.robot.get_pose()
         print("the pose is = ", pose)
+        Tpose = self.robot.get_true_pose()  # HEHEHEHEHE
+        clearance = self.costmap.clearance(Tpose[0], Tpose[1]) 
+        scan = self.robot.get_scan()
+        mission_time = self.robot.time
         result = self.planners[self.planner_name].plan(pose[:2], self.goal)
         path = result.path
+        dist2goal = dist(pose, self.goal) 
         tree_edges = result.info["tree_edges"]
+        #VARIABLES NEEDED
 
+        # RRT testing stuff
         self.viz.draw_path(path, self.planner_name)
         self.viz.draw_tree(tree_edges)
         # trail + map overlay, every step
- 
+
+        # NOTE IF BUGS APPEAR, CHECK self.p AND SEE IF I HAD TOO MUCH FUN WITH THE NAMES
+
+        # SOME BASIC SUCCESS AND FAILURE PARAMS BELOW: 
+
+        #BASIC_SUCCESS/FAILURE - Doing this for organization
         if self.state in TERMINAL:
             self.robot.stop()
             self._draw(self.robot.get_true_pose(), None)
             return self.state
 
-        # TODO: implement the PLANNING / FOLLOWING / REACTIVE states
-        self.robot.stop()
-        self._draw(self.robot.get_pose(), None)
-        return self.state
+        if self.robot.in_collision(): # Collision checker and reaction ---> (Death)
+            if self.p["Collision protocol"]: # NOTE - check if this is valid 
+                self.abort("COLLISION", "**BONK** - Robot crashed")
+                self._draw(pose, scan)
+                return self.state
+
+    
+        if dist2goal <= self.p["Success radius"]: # Success check (HORRAY!!!!)
+            if self.recorder: # NOTE The fuck? - tried this and it worked??? FUTURE THEO - CHECK THIS SHIIIII
+                self.recorder.log(mission_time, Tpose, self.robot.cmd, clearance)
+            self.abort("SUCCEEDED", "**CONFETTI** - Robot has reached goal")
+            self._draw(pose, scan)
+            return self.state
+
+        if mission_time - self.t_start >= self.timeout: # Timer for the mission (In the case of one of the things taking too long)
+            self.abort("TIMEOUT", "**BEEP BEEP BEEP** - Your time is up, boy.")
+            self._draw(pose, scan)
+            return self.state
+        #BASIC_SUCCESS/FAILURE
 
     # -------------------------------------------------------------------
     def _draw(self, pose, scan, carrot=None):
