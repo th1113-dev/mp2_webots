@@ -176,6 +176,11 @@ class Navigator:
             self.robot.stop()
             self._draw(self.robot.get_true_pose(), None)
             return self.state
+            if self.state == IDLE and mission_time == 0.0:
+                self.state = PLANNING
+                return self.state
+            elif self.state == IDLE and mission_time != 0.0:
+                
 
         if self.robot.in_collision(): # Collision checker and reaction ---> (Death)
             if self.p["abort_on_collision"]: # NOTE - check if this is valid 
@@ -288,7 +293,7 @@ class Navigator:
                         self.abort("SUCCEEDED", "**CONFETTI** - Robot has reached goal")
                         self._draw(pose, scan)
                         return self.state
-            elif stuck == True:
+            elif stuck == True and dist2goal <= self.p["goal_tolerance"]:
                 self.abort("FAILED", "Stuck in local minima")
 
             self._draw(pose, scan)
