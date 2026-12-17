@@ -178,13 +178,13 @@ class Navigator:
             return self.state
 
         if self.robot.in_collision(): # Collision checker and reaction ---> (Death)
-            if self.p["Collision protocol"]: # NOTE - check if this is valid 
+            if self.p["abort_on_collision"]: # NOTE - check if this is valid 
                 self.abort("COLLISION", "**BONK** - Robot crashed")
                 self._draw(pose, scan)
                 return self.state
 
     
-        if dist2goal <= self.p["Success radius"]: # Success check (HORRAY!!!!)
+        if dist2goal <= self.p["goal_tolerance"]: # Success check (HORRAY!!!!)
             if self.recorder: # NOTE The fuck? - tried this and it worked??? FUTURE THEO - CHECK THIS SHIIIII
                 self.recorder.log(mission_time, Tpose, self.robot.cmd, clearance)
             self.abort("SUCCEEDED", "**CONFETTI** - Robot has reached goal")
@@ -210,7 +210,7 @@ class Navigator:
             if self.recorder:
                 self.recorder.log_plan(path, t_plan ,self.replans > 0)
         
-            if self.viz and self.p["Tree time!"]: # NOTE - I'm starting to think I don't need to initialize this much. Check later.
+            if self.viz and self.p["draw_tree"]: # NOTE - I'm starting to think I don't need to initialize this much. Check later.
                 if tree_edges:
                     self.viz.draw_tree(tree_edges) 
 
@@ -244,9 +244,9 @@ class Navigator:
 
             for i in range(len(points) - 1):
                 forward = points[i+1]-points[i] # Looks forward to see the distance between a point and the next
-                drift = forward**2 # NOTE is this correct?
+                drift = np.dot(forward,forward) # NOTE is this correct?
 
-                if drift < 1e-5: # NOTE Tight, tight fuckin tolerance - edit to be tighter or looser as needed
+                if drift < 1e-9: # NOTE Tight, tight fuckin tolerance - edit to be tighter or looser as needed
                     closest = points[i]
                 else:
                     correction = np.dot(position - points[i], forward) / drift # Need to see if this is correct for the correction
@@ -255,8 +255,8 @@ class Navigator:
 
                 deviation = min(deviation, np.linalg.norm(position - closest))
 
-            stuck = (mission_time - self._progress_time >= self.p["stuck"])
-            lost = (deviation > self.p["max dev"])
+            stuck = (t_plan >= self.p["stuck_time_s"])
+            lost = (deviation > self.p["max_deviation"])
 
             # Replan if stuck or too far from the path
             if stuck or lost:
@@ -276,6 +276,8 @@ class Navigator:
             v, w = follow.compute(pose, scan, self.robot.dt)
             carrot = follow.debug.get("carrot")
         # FOLLOWING STATE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+        
 
        
         
