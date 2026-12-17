@@ -57,6 +57,7 @@ class PurePursuit(PathFollower):
     def reset(self):
         """Called by set_path(): reset progress along the new path."""
         # TODO
+    
         pass
 
     def compute(self, pose, scan, dt):
@@ -93,4 +94,6 @@ class PurePursuit(PathFollower):
         kappa = 2 * y_r / (x_r^2 + y_r^2)
         w = self.v_desired * kappa
 
+        self.debug["carrot"] = carrot
+        
         return (self.v_desired, w)
