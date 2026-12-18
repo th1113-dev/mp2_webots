@@ -44,3 +44,12 @@ static_obstacles,south_route,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted.
 static_obstacles,north_route,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.06,nan,nan,nan,nan,nan,nan
 static_obstacles,north_route,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.06,nan,nan,nan,nan,nan,nan
 static_obstacles,north_route,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.06,nan,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,5.561,0.0,4.8,0.2603,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,5.611,0.0,4.8,0.2092,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,6.495,0.0,4.8,0.5662,nan,nan,nan,nan,nan
+static_obstacles,south_route,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,5.525,0.0,5.124,0.1775,nan,nan,nan,nan,nan
+static_obstacles,south_route,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,5.589,0.0,5.124,0.3222,nan,nan,nan,nan,nan
+static_obstacles,south_route,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,9.059,0.0,5.124,0.8025,nan,nan,nan,nan,nan
+static_obstacles,north_route,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,6.714,0.0,5.06,0.5224,nan,nan,nan,nan,nan
+static_obstacles,north_route,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,11.365,0.0,5.06,0.992,nan,nan,nan,nan,nan
+static_obstacles,north_route,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,13.63,0.0,5.06,0.8384,nan,nan,nan,nan,nan

@@ -26,3 +26,12 @@ unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,GO
 unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.0,nan,nan,nan,nan,nan,nan
 unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.0,nan,nan,nan,nan,nan,nan
 unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.0,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,0.0,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,NO_PATH,1,nan,0.0,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,NO_PATH,1,nan,0.0,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.0,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.0,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.0,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,6.111,0.0,5.0,0.8048,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,7.31,0.0,5.0,1.2517,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,8.44,0.0,5.0,1.1123,nan,nan,nan,nan,nan

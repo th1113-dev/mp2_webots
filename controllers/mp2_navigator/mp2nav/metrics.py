@@ -42,21 +42,22 @@ def compute_mean_abs_curvature(points, spacing=0.05):
     the heading change per unit length between consecutive segments.
     """
     # TODO
-    resampled = resample_path(points,spacing)
+    resampled = np.array(resample_path(points,spacing))
     # print(resampled)
     # print(points)
     # print(type(resampled))
     # print(np.diff(resampled))
 
-    ld = np.diff(resampled) # distance between points
+    ld = np.diff(resampled, axis=0) # distance between points
     # print(f"ld 1 test > ld[:,0]")
     # print(f"ld 2 test > ld[:,1]")
     heads = np.arctan2(ld[:, 1], ld[:, 0])
     # print(heads)
     heads_mag = np.diff(heads)
     # print(heads_mag)
-    H = np.mean(np.abs(heads_mag)) # Found example code for a heading based curve NOTE- gotta find unit length next
-    # print(heads)
+    ld_len = np.linalg.norm(ld, axis=1)
+    unit_len = (1/2)*(ld_len[:-1]+ld_len[1:])
+    H = np.mean(np.abs(heads_mag)/unit_len) # Found example code for a heading based curve
     return float(H)
 
 
@@ -65,15 +66,18 @@ def compute_angular_velocity_stats(times, thetas):
     from the robot's actual yaw history. Mind the +-pi wrap (np.unwrap)."""
     # TODO
     
-    yaws = np.array(thetas)
+    yaws = np.unwrap(np.array(thetas))
     t_op = np.array(times)
     dt_op = np.diff(t_op)
-    dyaws = np.unwrap(np.diff(yaws))
-    d2t_op = np.diff(dt_op)
-    d2yaws = np.unwrap(np.diff(dyaws))
+    dyaws = np.diff(yaws)
 
-    w_v = dyaws/dt_op
-    w_a = d2yaws/d2t_op
+    t_RMS = t_op[:-1] + .5*dt_op
+    d2t_RMS = np.diff(t_RMS)
+    d2yaws = np.diff(dyaws)
+
+    w_v = np.std(dyaws/dt_op)
+
+    w_a = np.sqrt(np.mean((d2yaws/d2t_RMS)**2))
     
 
     return float(w_v), float(w_a)

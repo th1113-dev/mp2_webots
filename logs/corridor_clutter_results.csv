@@ -42,3 +42,12 @@ corridor_clutter,clutter,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... a
 corridor_clutter,channel_door_clutter,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,7.558,nan,nan,nan,nan,nan,nan
 corridor_clutter,channel_door_clutter,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,7.558,nan,nan,nan,nan,nan,nan
 corridor_clutter,channel_door_clutter,reach,rrt,pure_pursuit,2,3,UNREACHABLE,NO_PATH,0,nan,0.0,1,nan,nan,7.558,nan,nan,nan,nan,nan,nan
+corridor_clutter,channel,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,4.283,0.0,3.6,0.3873,nan,nan,nan,nan,nan
+corridor_clutter,channel,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,4.906,0.0,3.6,1.8951,nan,nan,nan,nan,nan
+corridor_clutter,channel,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,5.871,0.0,3.6,3.3443,nan,nan,nan,nan,nan
+corridor_clutter,clutter,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,6.037,0.0,5.54,0.4008,nan,nan,nan,nan,nan
+corridor_clutter,clutter,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,6.565,0.0,5.54,0.9471,nan,nan,nan,nan,nan
+corridor_clutter,clutter,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,5.959,0.0,5.54,0.1816,nan,nan,nan,nan,nan
+corridor_clutter,channel_door_clutter,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,14.286,0.0,7.558,2.496,nan,nan,nan,nan,nan
+corridor_clutter,channel_door_clutter,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,15.913,0.0,7.558,2.3115,nan,nan,nan,nan,nan
+corridor_clutter,channel_door_clutter,reach,rrt,pure_pursuit,2,3,UNREACHABLE,NO_PATH,0,nan,0.0,1,13.223,0.0,7.558,1.1148,nan,nan,nan,nan,nan
