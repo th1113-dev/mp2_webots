@@ -272,8 +272,9 @@ class Navigator:
                         self._draw(pose, scan)
                         return self.state
             # print("END DEBUGGING - YOU DID IT")
-            v, w = self.followers.compute(pose, scan, self.robot.dt) #Forgot the s SAJSFHLASSLFhA
-            carrot = follow.debug.get("carrot")
+            named_follower = self.followers[self.follower_name]
+            v, w = named_follower.compute(pose, scan, self.robot.dt) #Forgot the s SAJSFHLASSLFhA
+            carrot = named_follower.debug.get("carrot")
         # FOLLOWING ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
         # REACTIVE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -291,7 +292,7 @@ class Navigator:
             self._draw(pose, scan)
             v, w = self.reactive.compute(pose, scan, self.goal)
             v_control = np.clip(v, 0.0,0.22) #Speed can either be none or its max at 0.22m/s
-            w_control = np.clip(w,0.0,2.84) #Angular velocity can either be 0 or 2.84 rads/s
+            w_control = np.clip(w,-2.84,2.84) #Angular velocity can either be 0 or 2.84 rads/s
 
             self.robot.set_cmd_vel(v_control,w_control)
 
