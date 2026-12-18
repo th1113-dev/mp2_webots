@@ -243,19 +243,25 @@ class Navigator:
         # Following state stuff
     # FOLLOWING ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         elif self.state == FOLLOWING:
-            print("DEBUGGING - START")
+            # print("DEBUGGING - START")
             pt = self.path # full array of points in the path
+            pt_next = self.path[1:]
+            # print(type(pt))
             current_p = pose[:2] # The current position of the robot
-            for i in len(pt): 
-                dist2next =  pt[i+1] - pt[i] # Distance to the next pt on the path from the one before
-                print(f"dist2next test > {dist2next}")
+            for a, b in zip(pt, pt_next): 
+                # print(f"test a > {a}")
+                # print(type(a))
+                # print(f"test b > {b}")
+                # print(type(b))
+                dist2next =  np.subtract(b,a) # Distance to the next pt on the path from the one before
+                # print(f"dist2next test > {dist2next}")
                 sq_len = float(np.dot(dist2next, dist2next))
-                print(f"sq_len test > {sq_len}")
+                # print(f"sq_len test > {sq_len}")
                 if sq_len == 0.0: 
-                    deviation = float(np.linalg.norm(current_p - pt[i]))
+                    deviation = float(np.linalg.norm(np.subract(current_p, a)))
                 else:
-                    t = float(np.clip(np.dot(current_p-pt[i],dist2next) / sq_len, 0.0, 1.0))
-                    deviation = float(np.linalg(current_p - (pt[i] + t * dist2next)))
+                    t = float(np.clip(np.dot(np.subtract(current_p, a),dist2next) / sq_len, 0.0, 1.0))
+                    deviation = float(np.linalg.norm(np.subtract(current_p, (np.add(a, t * dist2next)))))
 
                 if deviation > self.p["max_deviation"]:
                      if self.replans < self.p["max_replans"]:
@@ -265,9 +271,8 @@ class Navigator:
                         self._say("Awww, Dang it! - Mode: PLANNING")
                         self._draw(pose, scan)
                         return self.state
-            print("END DEBUGGING - YOU DID IT")
-
-            v, w = follow.compute(pose, scan, self.robot.dt)
+            # print("END DEBUGGING - YOU DID IT")
+            v, w = self.followers.compute(pose, scan, self.robot.dt) #Forgot the s SAJSFHLASSLFhA
             carrot = follow.debug.get("carrot")
         # FOLLOWING ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
