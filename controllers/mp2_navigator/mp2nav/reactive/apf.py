@@ -33,7 +33,7 @@ from ..geometry import wrap_angle  # noqa: F401
 class APFPlanner:
     name = "apf"
 
-    def __init__(self, zeta=1.0, d_star=1.0, eta=0.002, q_star=0.50,
+    def __init__(self, zeta=1.0, d_star=1.0, eta=0.002, q_star=0.2,
                  robot_radius=0.105, v_max=0.18, w_max=1.8, **extra):
         # Parameter names follow Choset et al.: zeta (attractive gain), d_star
         # (quadratic-to-conic switch distance), eta (repulsive gain), q_star
@@ -57,21 +57,19 @@ class APFPlanner:
         if dist <= self.d_star:
             f_attract = -self.zeta * np.subtract(q[0:2], goal)
         elif dist > self.d_star:
-            f_attract = -self.zeta * np.subtract(q[0:2], goal) / dist
+            f_attract = -self.zeta * d_star * np.subtract(q[0:2], goal) / dist
         return f_attract
         # Googled 'quadratic vs conic attraction apf' and used the eqns I found
 
     def repulsive_force(self, q, obstacle_points):
         """Negative gradient of U_rep at q from world-frame obstacle points (M, 2)."""
         # TODO
-        print("obst_points: ",obstacle_points)
         f_repulse = [0,0]
         for obst in obstacle_points:
             dist_from_obs = np.linalg.norm(np.subtract(q[0:2], obst))
             if dist_from_obs <= self.q_star:
-                diff = np.subtract(q[0:2], obst)
-                f_repulse += self.eta * ((1/obst) - (1/self.q_star)) * ((1/obst)**2) * (diff/(np.linalg.norm(diff)))
-        print("f_repulse: ",f_repulse)
+                diff = np.subtract(q[0:2],obst)
+                f_repulse += self.eta * ((1/dist_from_obs) - (1/self.q_star)) * ((1/dist_from_obs)**2) * (diff/(np.linalg.norm(diff)))
         return f_repulse
 
 
@@ -83,10 +81,11 @@ class APFPlanner:
         F_repl = self.repulsive_force(pose, obstacle_points)
         F_total = F_attr + F_repl
 
-        v = np.linalg.norm(F_total) # May need to tune a P gain
         robot_dir = [np.cos(pose[2]),np.sin(pose[2])]
-        denom = np.linalg.norm(F_total) * np.linalg.norm(robot_dir)
-        w = wrap_angle(np.arccos(np.clip(np.dot(F_total, robot_dir) / denom, -1.0, 1.0)))
+        v = np.dot(robot_dir,F_total) # May need to tune a P gain
 
+        # denom = np.linalg.norm(F_total) * np.linalg.norm(robot_dir)
+        # w = wrap_angle(np.arccos(np.dot(F_total, robot_dir) / denom))
+        w = np.atan2(robot_dir[0]*F_total[1]-robot_dir[1]*F_total[0],np.dot(robot_dir,F_total))
         # NOTE: me and Jen will do this one together. ALSO - ADD STUFF FROM GEOMETRY!!! IT LOOKS SUPER IMPORTANT (Probably just wrap angle)
         return (v,w)
