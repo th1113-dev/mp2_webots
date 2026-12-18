@@ -31,7 +31,7 @@ RESULT_COLUMNS = [
 def compute_path_length(points):
     """Length (m) of a polyline [(x, y), ...]."""
     # TODO
-    return float("nan")
+    return float(path_length(points))
 
 
 def compute_mean_abs_curvature(points, spacing=0.05):
@@ -42,14 +42,36 @@ def compute_mean_abs_curvature(points, spacing=0.05):
     the heading change per unit length between consecutive segments.
     """
     # TODO
-    return float("nan")
+    resampled = resample_path(points,spacing)
+    # print(resampled)
+    # print(points)
+    # print(type(resampled))
+    # print(np.diff(resampled))
+
+    ld = np.diff(resampled) # distance between points
+    # print(f"ld 1 test > ld[:,0]")
+    # print(f"ld 2 test > ld[:,1]")
+    heads = np.arctan2(ld[:, 1], ld[:, 0])
+    # print(heads)
+    heads_mag = np.diff(heads)
+    # print(heads_mag)
+    H = np.mean(np.abs(heads_mag)) # Found example code for a heading based curve NOTE- gotta find unit length next
+    # print(heads)
+    return float(H)
 
 
 def compute_angular_velocity_stats(times, thetas):
     """Return (std of angular velocity [rad/s], RMS angular acceleration [rad/s^2])
     from the robot's actual yaw history. Mind the +-pi wrap (np.unwrap)."""
     # TODO
-    return float("nan"), float("nan")
+    
+
+
+
+
+    
+
+    return float(w_v), float(w_a)
 
 
 # ============================================================================

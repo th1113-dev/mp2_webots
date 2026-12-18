@@ -45,3 +45,8 @@ open_arena,straight_x,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and 
 open_arena,turn_around,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,0.707,nan,nan,nan,nan,0.975,0.716
 open_arena,turn_around,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,0.707,nan,nan,nan,nan,0.975,1.931
 open_arena,turn_around,reach,rrt,pure_pursuit,2,3,UNREACHABLE,NO_PATH,0,nan,0.0,2,nan,nan,0.707,nan,nan,nan,nan,0.175,3.136
+open_arena,diagonal,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,5.168,0.0,5.091,nan,nan,nan,nan,nan,nan
+open_arena,diagonal,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,5.103,0.0,5.091,nan,nan,nan,nan,nan,nan
+open_arena,diagonal,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,5.626,0.0,5.091,nan,nan,nan,nan,nan,nan
+open_arena,straight_x,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,3.91,0.0,3.8,nan,nan,nan,nan,nan,nan
+open_arena,straight_x,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,4.548,0.0,3.8,nan,nan,nan,nan,nan,nan
