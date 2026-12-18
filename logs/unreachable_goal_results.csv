@@ -35,3 +35,46 @@ unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,GO
 unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,6.111,0.0,5.0,0.8048,nan,nan,nan,nan,nan
 unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,7.31,0.0,5.0,1.2517,nan,nan,nan,nan,nan
 unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,8.44,0.0,5.0,1.1123,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,astar,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,99.21,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,astar,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,82.89,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,astar,pure_pursuit,0,1,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.01,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,7.19,3,5.621,0.0,5.0,0.717,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,1156.28,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,NO_PATH,1,nan,990.75,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,NO_PATH,1,nan,918.46,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.01,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.01,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.01,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,4.69,3,6.111,0.0,5.0,0.8048,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,9.75,3,7.31,0.0,5.0,1.2517,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,4.96,3,8.44,0.0,5.0,1.1123,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,955.23,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,NO_PATH,1,nan,967.74,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,NO_PATH,1,nan,925.78,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.01,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.02,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.02,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,18.14,3,6.111,0.0,5.0,0.8048,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,15.9,3,7.31,0.0,5.0,1.2517,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,9.76,3,8.44,0.0,5.0,1.1123,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,985.7,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,NO_PATH,1,nan,990.19,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,NO_PATH,1,nan,922.51,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.01,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.01,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.01,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,1.82,3,6.111,5.639,5.0,0.8048,0.6382,0.2063,0.0265,0.225,0.57
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,4.36,3,7.31,6.088,5.0,1.2517,1.3415,0.4158,0.0556,0.225,1.6
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,4.68,3,8.44,4.682,5.0,1.1123,2.5984,0.5486,0.032,0.325,3.561
+unreachable_goal,inside_enclosure,unreachable,astar,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,86.55,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,astar,pure_pursuit,0,1,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.01,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,5.42,3,5.621,1.653,5.0,0.717,0.0,0.0,0.0,0.675,3.372
+unreachable_goal,inside_enclosure,unreachable,astar,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,133.25,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,astar,pure_pursuit,0,1,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.01,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,7.71,3,5.621,1.653,5.0,0.717,0.0,0.0,0.0,0.675,3.372
+unreachable_goal,inside_enclosure,unreachable,astar,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,137.29,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,astar,pure_pursuit,0,1,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.01,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,10.01,3,5.621,0.0,5.0,0.717,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,astar,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,129.42,0,nan,0.0,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,astar,pure_pursuit,0,1,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.01,0,nan,0.0,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,11.02,3,5.621,1.653,5.0,0.717,0.0,0.0,0.0,0.675,3.372

@@ -79,6 +79,8 @@ class Navigator:
         straight = dist(self.start_pose, self.goal)
         self.timeout = self.p["timeout_base_s"] + self.p["timeout_per_m_s"] * straight
         self.trail = [self.start_pose[:2]]
+        self.where_was_i = None # NOTE Trying to see if I can get it to remember the last position it was at
+        self.what_time_is_it = None # ADVENTURE TIME - NOTE Also trying to show it when it got lost 
         if self.viz:
             self.viz.clear_plan()
             self.viz.reset_trail()
@@ -145,6 +147,18 @@ class Navigator:
             self.overlay.set_plan(path, tree_edges, self.planner_name)
             self._draw(pose, scan, carrot)        # trail + map overlay, every step
         """
+        if self.state in TERMINAL:
+            self.robot.stop()
+            self._draw(self.robot.get_true_pose(), None)
+            return self.state
+
+        # IDLE $$$$$$$$$$$$$$$$$$$$$$$
+        if self.state == IDLE:
+            self.robot.stop()
+            return self.state
+        # IDLE $$$$$$$$$$$$$$$$$$$$$$$
+
+
         # VARIABLES NEEDED
         pose = self.robot.get_pose()
         # print("the pose is = ", pose)
@@ -152,28 +166,11 @@ class Navigator:
         clearance = self.costmap.clearance(Tpose[0], Tpose[1]) 
         scan = self.robot.get_scan()
         mission_time = self.robot.time
-        outcome = self.planners[self.planner_name].plan(pose[:2], self.goal)
-        path = outcome.path
-        dist2goal = dist(pose, self.goal) 
-        tree_edges = outcome.info.get("tree_edges",[])
-        carrot = None
+        dist2goal = dist(pose[:2], self.goal) 
         #VARIABLES NEEDED
-
-        # RRT testing stuff - NOTE: CHECK TO DELETE LATER
-        self.viz.draw_path(path, self.planner_name)
-        self.viz.draw_tree(tree_edges)
-        # trail + map overlay, every step
-
-        # NOTE GENERAL - Need to check and see if I can initialize the viz, recorder, and overlay stuff even needs to be initialized with if
-        # Idk, it worked first time. Gonna mess around and see what breaks
-
 
         #Some basic success/failure stuff below
         #BASIC_SUCCESS/FAILURE/SETUP - Doing this for organization
-        if self.state in TERMINAL:
-            self.robot.stop()
-            self._draw(self.robot.get_true_pose(), None)
-            return self.state
 
         if self.robot.in_collision() and self.p["abort_on_collision"]: # NOTE - check if this is valid 
                 self.abort("COLLISION", "**BONK** - Robot crashed")
@@ -191,13 +188,6 @@ class Navigator:
             self.abort("TIMEOUT", "**BEEP BEEP BEEP** - Your time is up, boy.")
             self._draw(pose, scan)
             return self.state
-        
-        # IDLE $$$$$$$$$$$$$$$$$$$$$$$
-        if self.state == IDLE:
-            self.robot.stop()
-            return self.state
-        # IDLE $$$$$$$$$$$$$$$$$$$$$$$
-        
         #BASIC_SUCCESS/FAILURE/SETUP
 
 
@@ -206,9 +196,12 @@ class Navigator:
         if self.state == PLANNING:
             
             self.robot.stop() # Putting on the thinking cap
-            start_plan = time.perf_counter()
-            t_plan = time.perf_counter() - start_plan  # NOTE - IF THE PLANNING TIME IS MESSED UP, CHECK THIS
-            # print(f'planning time>> {t_plan}')
+            plan = self.planners[self.planner_name]
+            t_start = time.perf_counter()
+            outcome = plan.plan(pose[:2], self.goal)
+            t_plan = time.perf_counter()-t_start
+            path = outcome.path
+            tree_edges = (outcome.info or {}).get("tree_edges",[])
 
             if self.recorder:
                 self.recorder.log_plan(path, t_plan ,self.replans > 0)
@@ -245,6 +238,7 @@ class Navigator:
             pt_next = self.path[1:]
             # print(type(pt))
             current_p = pose[:2] # The current position of the robot
+            test_min_dev = float(math.inf)
             for a, b in zip(pt, pt_next): 
                 # print(f"test a > {a}")
                 # print(type(a))
@@ -255,12 +249,13 @@ class Navigator:
                 sq_len = float(np.dot(dist2next, dist2next))
                 # print(f"sq_len test > {sq_len}")
                 if sq_len == 0.0: 
-                    deviation = float(np.linalg.norm(np.subract(current_p, a)))
+                    deviation = float(np.linalg.norm(np.subtract(current_p, a)))
                 else:
                     t = float(np.clip(np.dot(np.subtract(current_p, a),dist2next) / sq_len, 0.0, 1.0))
                     deviation = float(np.linalg.norm(np.subtract(current_p, (np.add(a, t * dist2next)))))
-
-                if deviation > self.p["max_deviation"]:
+                if deviation < test_min_dev:
+                    test_min_dev = deviation
+                if test_min_dev > self.p["max_deviation"]:
                      if self.replans < self.p["max_replans"]:
                         self.replans += 1
                         self.state = PLANNING
@@ -288,13 +283,35 @@ class Navigator:
             self.robot.stop()
             return self.state
 
+        # TRUE STUCK FOR ALL &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+        if self.state in (FOLLOWING, REACTIVE):
+            current = np.asarray(pose[:2], dtype=float)
+            if not hasattr(self, "where_was_i") or self.where_was_i is None:
+                self.where_was_i = current
+                self.what_time_is_it = mission_time
+            elif float(np.linalg.norm(current - self.where_was_i)) >= self.p["progress_epsilon"]:
+                self.where_was_i = current
+                self.what_time_is_it = mission_time
+            elif (mission_time - self.what_time_is_it >= self.p["stuck_time_s"]):
+                if self.state == FOLLOWING and self.replans < self.p["max_replans"]:
+                    self.replans += 1
+                    self.state = PLANNING
+                    self.robot.stop()
+                    self._say("Mode: PLANNING - I got stuck")
+                    self._draw(pose, scan)
+                    return self.state
+                self.abort("STUCK", "I'm tired of this grandpa")
+                self._draw(pose, scan)
+                return self.state
+        # TRUE STUCK FOR ALL &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+
+
         self.robot.set_cmd_vel(float(v), float(w))
+
         if self.recorder:
             self.recorder.log(mission_time, Tpose, self.robot.cmd, clearance)
-        self._draw(pose,scan,carrot)
+        self._draw(pose, scan, carrot)
         return self.state
-
-       
         
 
     # -------------------------------------------------------------------

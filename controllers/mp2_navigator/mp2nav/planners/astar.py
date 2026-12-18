@@ -76,7 +76,7 @@ class AStarPlanner(GlobalPlanner):
         
         Nodes_eval =[]
         decisive = 0 # Trying an iterable value that will help with deciding btwn two nodes of equal cost
-        h_start = np.linalg.norm(g_point-s_point)
+        h_start = np.linalg.norm(np.subtract(g_point,s_point))
         heapq.heappush(Nodes_eval, (h_start,decisive,s_point))
 
         parents ={}
@@ -91,108 +91,49 @@ class AStarPlanner(GlobalPlanner):
           
            explored.add(p_evaluating) #Make note that the node was explored
            expand += 1 #We've moved one step
-           
 
-        dimension = 10
-        x = np.linspace(min_x, max_x, dimension)
-        y = np.linspace(min_y, max_y, dimension)
-        grid_x, grid_y = np.meshgrid(x,y) # hehehe griddy
-        Node_grid = np.empty((dimension,dimension), dtype=object) 
+           if p_evaluating == g_point:
+              path = [p_evaluating]
+              while path[-1] in parents:
+                 path.append(parents[path[-1]]) # shove all of the points from now to the beginning into a list
+              print(f"this is the path before: {path}")
+              path.reverse() # Reverse for correct order
+              print(f"this is the path after: {path}")
+              golden_path = [self.costmap.grid_to_world(i,j) for i, j, in path] # Please please please get the reference
+              golden_path[0] = start
+              golden_path[-1] = goal
+              #if self.simplify:
+                #golden_path = self.simplify(golden_path)
+              result = PlanResult(path=golden_path, status=PlanStatus.OK)
+              result.info = {"expanded": expand}
+              return result
 
-        for i in range(dimension):
-           for j in range(dimension):
-              Node_grid[i,j] = Node((grid_x[i,j], grid_y[i,j]))
+           x_eval,y_eval = p_evaluating
+           for i, j, dist in neighbor_pts:
+              x_next, y_next = x_eval +i, y_eval+j
+              if not self.costmap.in_bounds(x_next,y_next):
+                 continue # Skip points that are not inbounds
+              if self.costmap.lethal[y_next,x_next]:
+                 continue # And frickin dodge and jump away from lethal pts
 
-        # print(Node_grid)
+              next_pt = (x_next,y_next)
+              if next_pt in explored:
+                 continue #Check to see if a point next to us is already visited
 
-        def explore_node(self, Node_grid, dimension, point):
-           Node_grid[point].explored = True
-           x,y = point
-           if x < dimension-1:
-              coords = Node_grid[x+1,y].coords
-              
-              
-              
+              cost = map * dist
+              tax = self.costmap.cost[y_next,x_next]
+              edge_tax = cost * (1.0 + self.cost_weight*tax) # Added tax should be none if not an edge
+              g_next = g_nodes[p_evaluating] + edge_tax
 
+              if g_next < g_nodes.get(next_pt, math.inf):
+                 parents[next_pt] = p_evaluating
+                 g_nodes[next_pt] = g_next
+                 f = g_next + np.linalg.norm(np.subtract(g_point,next_pt))
+                 decisive +=1
+                 heapq.heappush(Nodes_eval, (f,decisive,next_pt))
 
-        status = PlanStatus.NO_PATH
-        path = None # List of tuples
-        expanded = 0
-        points = self.costmap.bounds
-        print(points)
-        Nodes_wait =[start] #Put nodes that haven't been seen/evaluated here
-        Nodes_eval = [] # putting nodes that have been evaluated here. Start goes here first. I'll figure out how to append later
-
-        for points in points:
-           Nodes_wait.append((points))
-
-        def g_val(n): # cost similar to Jen's cost 
-           g = 0.0
-           while n != start:
-              ix, iy = self.costmap.world_to_grid(n)
-              g += math.dist(n, parent[n]) + self.costmap.cost[iy,ix]
-              # NOTE above, I'm using distance + cost from costmap (Hoping it works despite switched y and x)
-              if self.costmap.inbounds[ix, iy] == True:
-                  g += math.inf # just for insurance, I'm making it so that the costs of the obstacles and boundaries are too expensive
-              n = parent[n]
-           return g
-
-        def h_val(n):
-           h = math.dist(goal, start)
-           while n != start:
-              h = math.dist(goal, parent[n])
-              n = parent[n]
-           return h
-
-        def neighbors(n):
-           nearest = []
-           for points in points:
-            nearest.append(min(math.dist(parent[n], (points[0], points[1]))))
-           return nearest
-
-
-        
-        # Using the principles from Robotics, visions and controls. The Euclidean dist is the heuristic - as the crow flies
-        # above is the initial heuristic (Start --> goal). i'll adjust later if its cooked, but the book says it's ok :DDDD
-        
-
-        # The above is to ensure goal and start are not occupied
-
-        for i in range(self.costmap.width): # may need to change
-
-          f = []
-          print(f"this is part 1 to see if the parent changes: {parent}")
-          h = h_val(i)
-          g = g_val(i)
-          neighbors = neighbors(i)
-          
-          for n in range(len(neighbors)):
-             f.append(h + g)
-
-          cheapest = min(f)
-          print(f'this is the test of the index of the cheapest: {cheapest}')
-          expanded += f[cheapest]
-          print(f"this is to test if the expansion works: {expanded}")
-          parent = neighbors[cheapest]
-          print(f"this is part 2 of the test to see if the parent changed: {parent}")
-          path.append(parent)
-
-          if parent == goal:
-             status = PlanStatus.OK
-          elif parent != goal and i == self.costmap.width:
-             status = PlanStatus.NO_PATH
-
-          # NOTE I need to: Access the points and select neighbors, select best neighbor from costs, reiterate until I hit the goal
-
-          
-
-          
-          result = PlanResult(path=path, status=status)
-          result.info = {'expansions': expanded}
-
-          return result
-
-          
-
+        result = PlanResult(path=None, status=PlanStatus.NO_PATH)
+        result.info={"expanded": expand}
+        return result
 
         return PlanResult(None, PlanStatus.NOT_IMPLEMENTED, {"expanded": 0})

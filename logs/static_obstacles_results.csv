@@ -53,3 +53,49 @@ static_obstacles,south_route,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted.
 static_obstacles,north_route,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,6.714,0.0,5.06,0.5224,nan,nan,nan,nan,nan
 static_obstacles,north_route,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,11.365,0.0,5.06,0.992,nan,nan,nan,nan,nan
 static_obstacles,north_route,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,13.63,0.0,5.06,0.8384,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,25.59,3,6.014,0.0,4.8,1.2763,nan,nan,nan,nan,nan
+static_obstacles,south_route,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,8.12,3,5.653,0.0,5.124,0.7821,nan,nan,nan,nan,nan
+static_obstacles,north_route,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,6.5,3,5.463,0.0,5.06,1.3128,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,26.48,3,6.014,0.0,4.8,1.2763,nan,nan,nan,nan,nan
+static_obstacles,south_route,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,7.15,3,5.653,0.0,5.124,0.7821,nan,nan,nan,nan,nan
+static_obstacles,north_route,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,6.41,3,5.463,0.0,5.06,1.3128,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,1.66,3,5.561,0.0,4.8,0.2603,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,2.68,3,5.611,0.0,4.8,0.2092,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,3.23,3,6.495,0.0,4.8,0.5662,nan,nan,nan,nan,nan
+static_obstacles,south_route,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,8.36,3,5.525,0.0,5.124,0.1775,nan,nan,nan,nan,nan
+static_obstacles,south_route,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,7.04,3,5.589,0.0,5.124,0.3222,nan,nan,nan,nan,nan
+static_obstacles,south_route,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,11.2,3,9.059,0.0,5.124,0.8025,nan,nan,nan,nan,nan
+static_obstacles,north_route,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,4.66,3,6.714,0.0,5.06,0.5224,nan,nan,nan,nan,nan
+static_obstacles,north_route,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,5.7,3,11.365,0.0,5.06,0.992,nan,nan,nan,nan,nan
+static_obstacles,north_route,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,6.67,3,13.63,0.0,5.06,0.8384,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,1.42,3,5.561,0.0,4.8,0.2603,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,1.88,3,5.611,0.0,4.8,0.2092,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,3.08,3,6.495,0.0,4.8,0.5662,nan,nan,nan,nan,nan
+static_obstacles,south_route,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,8.45,3,5.525,0.0,5.124,0.1775,nan,nan,nan,nan,nan
+static_obstacles,south_route,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,5.57,3,5.589,0.0,5.124,0.3222,nan,nan,nan,nan,nan
+static_obstacles,south_route,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,11.2,3,9.059,0.0,5.124,0.8025,nan,nan,nan,nan,nan
+static_obstacles,north_route,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,4.65,3,6.714,0.0,5.06,0.5224,nan,nan,nan,nan,nan
+static_obstacles,north_route,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,5.63,3,11.365,0.0,5.06,0.992,nan,nan,nan,nan,nan
+static_obstacles,north_route,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,6.49,3,13.63,0.0,5.06,0.8384,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,3.32,3,5.561,5.908,4.8,0.2603,1.1878,0.3171,0.0216,0.225,1.672
+static_obstacles,u_trap,reach,rrt,pure_pursuit,1,2,COLLISION,**BONK** - Robot crashed,0,nan,1.1,2,5.611,4.21,4.8,0.2092,0.9403,0.3127,0.0339,0.096,1.753
+static_obstacles,u_trap,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,3.09,3,6.495,5.576,4.8,0.5662,1.8512,0.4849,0.0625,0.325,2.818
+static_obstacles,south_route,reach,rrt,pure_pursuit,0,1,UNREACHABLE,NO_PATH,0,nan,139.99,3,5.525,4.796,5.124,0.1775,1.1638,0.3105,0.0264,0.175,3.966
+static_obstacles,south_route,reach,rrt,pure_pursuit,1,2,SUCCEEDED,**CONFETTI** - Robot has reached goal,1,35.264,3.03,3,5.589,6.272,5.124,0.3222,0.6527,0.246,0.0695,0.175,0.096
+static_obstacles,south_route,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,4.05,3,9.059,4.925,5.124,0.8025,1.6279,0.4178,0.0264,0.216,3.92
+static_obstacles,north_route,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,6.02,3,6.714,5.348,5.06,0.5224,1.5716,0.4226,0.0703,0.225,1.147
+static_obstacles,north_route,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,6.74,3,11.365,8.388,5.06,0.992,2.8785,0.425,0.0437,0.187,2.186
+static_obstacles,north_route,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,8.29,3,13.63,7.171,5.06,0.8384,1.4171,0.4103,0.0804,0.329,3.391
+static_obstacles,u_trap,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,20.92,3,6.014,1.572,4.8,1.2763,0.0677,0.023,0.0016,0.575,3.228
+static_obstacles,south_route,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,5.82,3,5.647,1.661,5.124,0.8573,1.1624,0.2821,0.0174,0.096,3.87
+static_obstacles,north_route,reach,astar,pure_pursuit,0,1,UNREACHABLE,START_OCCUPIED,0,nan,4.72,3,5.463,1.249,5.06,1.3128,1.2295,0.2616,0.0106,0.075,3.867
+static_obstacles,u_trap,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,44.98,3,6.014,1.572,4.8,1.2763,0.0677,0.023,0.0016,0.575,3.228
+static_obstacles,south_route,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,17.63,3,5.647,1.661,5.124,0.8573,1.1624,0.2821,0.0174,0.096,3.87
+static_obstacles,north_route,reach,astar,pure_pursuit,0,1,UNREACHABLE,START_OCCUPIED,0,nan,13.3,3,5.463,1.249,5.06,1.3128,1.2295,0.2616,0.0106,0.075,3.867
+static_obstacles,u_trap,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,27.16,3,6.014,0.0,4.8,1.2763,nan,nan,nan,nan,nan
+static_obstacles,south_route,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,11.18,3,5.653,0.0,5.124,0.7821,nan,nan,nan,nan,nan
+static_obstacles,north_route,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,10.66,3,5.463,0.0,5.06,1.3128,nan,nan,nan,nan,nan
+static_obstacles,u_trap,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,31.61,3,6.014,1.572,4.8,1.2763,0.0677,0.023,0.0016,0.575,3.228
+static_obstacles,south_route,reach,astar,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,9.54,3,5.647,1.661,5.124,0.8573,1.1624,0.2821,0.0174,0.096,3.87
+static_obstacles,north_route,reach,astar,pure_pursuit,0,1,UNREACHABLE,START_OCCUPIED,0,nan,6.75,3,5.463,1.249,5.06,1.3128,1.2295,0.2616,0.0106,0.075,3.867
+static_obstacles,u_trap,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,6.35,3,5.561,5.908,4.8,0.2603,1.1878,0.3171,0.0216,0.225,1.672
