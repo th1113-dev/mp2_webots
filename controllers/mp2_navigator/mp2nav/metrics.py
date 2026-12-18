@@ -65,10 +65,15 @@ def compute_angular_velocity_stats(times, thetas):
     from the robot's actual yaw history. Mind the +-pi wrap (np.unwrap)."""
     # TODO
     
+    yaws = np.array(thetas)
+    t_op = np.array(times)
+    dt_op = np.diff(t_op)
+    dyaws = np.unwrap(np.diff(yaws))
+    d2t_op = np.diff(dt_op)
+    d2yaws = np.unwrap(np.diff(dyaws))
 
-
-
-
+    w_v = dyaws/dt_op
+    w_a = d2yaws/d2t_op
     
 
     return float(w_v), float(w_a)
