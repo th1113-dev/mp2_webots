@@ -1,0 +1,28 @@
+world,trial,expect,planner,follower,repeat,seed,status,reason,success,time_to_goal_s,planning_time_ms,replans,planned_length_m,executed_length_m,straight_line_m,planned_mean_abs_curvature,executed_mean_abs_curvature,angular_velocity_std,angular_accel_rms,min_clearance_m,final_goal_error_m
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,0.0,0,nan,nan,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,NO_PATH,1,nan,0.0,0,nan,nan,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,NO_PATH,1,nan,0.0,0,nan,nan,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.0,0,nan,nan,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.0,0,nan,nan,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.0,0,nan,nan,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.0,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.0,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.0,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,0.0,0,nan,nan,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,NO_PATH,1,nan,0.0,0,nan,nan,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,NO_PATH,1,nan,0.0,0,nan,nan,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.0,0,nan,nan,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.0,0,nan,nan,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.0,0,nan,nan,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.0,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.0,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.0,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,NO_PATH,1,nan,0.0,0,nan,nan,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,NO_PATH,1,nan,0.0,0,nan,nan,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_enclosure,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,NO_PATH,1,nan,0.0,0,nan,nan,4.243,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,0,1,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.0,0,nan,nan,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,1,2,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.0,0,nan,nan,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,inside_obstacle,unreachable,rrt,pure_pursuit,2,3,UNREACHABLE,GOAL_OCCUPIED,1,nan,0.0,0,nan,nan,3.105,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,0,1,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.0,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,1,2,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.0,nan,nan,nan,nan,nan,nan
+unreachable_goal,beside_enclosure,reach,rrt,pure_pursuit,2,3,STUCK,Replans exhausted... and me too,0,nan,0.0,3,nan,nan,5.0,nan,nan,nan,nan,nan,nan

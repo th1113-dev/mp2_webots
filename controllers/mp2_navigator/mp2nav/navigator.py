@@ -147,7 +147,7 @@ class Navigator:
         """
         # VARIABLES NEEDED
         pose = self.robot.get_pose()
-        print("the pose is = ", pose)
+        # print("the pose is = ", pose)
         Tpose = self.robot.get_true_pose()  # HEHEHEHEHE
         clearance = self.costmap.clearance(Tpose[0], Tpose[1]) 
         scan = self.robot.get_scan()
@@ -155,7 +155,7 @@ class Navigator:
         outcome = self.planners[self.planner_name].plan(pose[:2], self.goal)
         path = outcome.path
         dist2goal = dist(pose, self.goal) 
-        tree_edges = outcome.info["tree_edges"]
+        tree_edges = outcome.info.get("tree_edges",[])
         carrot = None
         #VARIABLES NEEDED
 
@@ -169,22 +169,13 @@ class Navigator:
 
 
         #Some basic success/failure stuff below
-        #BASIC_SUCCESS/FAILURE - Doing this for organization
+        #BASIC_SUCCESS/FAILURE/SETUP - Doing this for organization
         if self.state in TERMINAL:
             self.robot.stop()
             self._draw(self.robot.get_true_pose(), None)
             return self.state
-           
-        if self.state == IDLE and mission_time == 0.0:
-                self.state = PLANNING
-                return self.state
-        elif self.state == IDLE and mission_time != 0.0:
-                self.state = REACTIVE
-                return self.state
-                
 
-        if self.robot.in_collision(): # Collision checker and reaction ---> (Death)
-            if self.p["abort_on_collision"]: # NOTE - check if this is valid 
+        if self.robot.in_collision() and self.p["abort_on_collision"]: # NOTE - check if this is valid 
                 self.abort("COLLISION", "**BONK** - Robot crashed")
                 self._draw(pose, scan)
                 return self.state
@@ -200,7 +191,14 @@ class Navigator:
             self.abort("TIMEOUT", "**BEEP BEEP BEEP** - Your time is up, boy.")
             self._draw(pose, scan)
             return self.state
-        #BASIC_SUCCESS/FAILURE
+        
+        # IDLE $$$$$$$$$$$$$$$$$$$$$$$
+        if self.state == IDLE:
+            self.robot.stop()
+            return self.state
+        # IDLE $$$$$$$$$$$$$$$$$$$$$$$
+        
+        #BASIC_SUCCESS/FAILURE/SETUP
 
 
         #Planning state stuff below
@@ -208,41 +206,40 @@ class Navigator:
         if self.state == PLANNING:
             
             self.robot.stop() # Putting on the thinking cap
-
-            start_plan_timer = time.perf_counter() #
-            t_plan =  -(start_plan_timer - mission_time) # NOTE - IF THE PLANNING TIME IS MESSED UP, CHECK THIS
-            print(f'planning time>> {t_plan}')
+            start_plan = time.perf_counter()
+            t_plan = time.perf_counter() - start_plan  # NOTE - IF THE PLANNING TIME IS MESSED UP, CHECK THIS
+            # print(f'planning time>> {t_plan}')
 
             if self.recorder:
                 self.recorder.log_plan(path, t_plan ,self.replans > 0)
-        
-            if self.viz and self.p["draw_tree"]: # NOTE - I'm starting to think I don't need to initialize this much. Check later.
-                if tree_edges:
-                    self.viz.draw_tree(tree_edges) 
 
             if not outcome.ok: # Plan check - Can we do it?
-                self.abort("UNREACHABLE", "Plan unsuccessful... **Thinking hat off**")
+                self.abort("UNREACHABLE", outcome.status)
                 self._draw(pose, scan)
                 return self.state
 
             self.path = path
-            follow = self.followers[self.follower_name]
+            self.followers[self.follower_name].set_path(path)
 
-            follow.set_path(self.path) # Follow the new path found - WE GOT ONE
 
-            if self.viz: # Shows what's going on with the stuff and how it's following 
+            if self.viz and self.p["draw_3d"]: # Shows what's going on with the stuff and how it's following 
                 self.viz.draw_path(self.path, self.planner_name)
+                if self.viz and self.p["draw_tree"]: # NOTE - I'm starting to think I don't need to initialize this much. Check later.
+                    self.viz.draw_tree(tree_edges) 
+
             if self.overlay:
                 self.overlay.set_plan(self.path,tree_edges,self.planner_name)
 
             self.state = FOLLOWING
             self._say("Plan: SUCCESSFUL - Mode: FOLLOWING - Depression: CURED") # NOTE - Change this later. May be concerning
+            self._draw(pose,scan)
+            return self.state
         #PLANNING ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 
         # Following state stuff
     # FOLLOWING ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-        elif self.state == FOLLOWING:
+        if self.state == FOLLOWING:
             # print("DEBUGGING - START")
             pt = self.path # full array of points in the path
             pt_next = self.path[1:]
@@ -271,38 +268,31 @@ class Navigator:
                         self._say("Awww, Dang it! - Mode: PLANNING")
                         self._draw(pose, scan)
                         return self.state
+                     self.abort("STUCK", "Replans exhausted... and me too")
+                     return self.state
             # print("END DEBUGGING - YOU DID IT")
-            named_follower = self.followers[self.follower_name]
-            v, w = named_follower.compute(pose, scan, self.robot.dt) #Forgot the s SAJSFHLASSLFhA
+            
+
+        if self.state == FOLLOWING:
+            named_follower = self.followers[self.follower_name] #Get the following alg
+            v, w = named_follower.compute(pose, scan, self.robot.dt) # Have the following alg compute the velocity and angle
             carrot = named_follower.debug.get("carrot")
         # FOLLOWING ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
         # REACTIVE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-        elif self.state == REACTIVE: # NOTE So far, nothing I see triggers reactive inside here. Mainly in APF
-            stuck = (t_plan >= self.p["stuck_time_s"])
-            if dist2goal <= self.p["goal_tolerance"]: # Success check (HORRAY!!!!)
-                        if self.recorder: # NOTE The fuck? - tried this and it worked??? FUTURE THEO - CHECK THIS SHIIIII
-                            self.recorder.log(mission_time, Tpose, self.robot.cmd, clearance)
-                        self.abort("SUCCEEDED", "**CONFETTI** - Robot has reached goal")
-                        self._draw(pose, scan)
-                        return self.state
-            elif stuck == True and dist2goal <= self.p["goal_tolerance"]:
-                self.abort("FAILED", "Stuck in local minima")
-
-            self._draw(pose, scan)
-            v, w = self.reactive.compute(pose, scan, self.goal)
-            v_control = np.clip(v, 0.0,0.22) #Speed can either be none or its max at 0.22m/s
-            w_control = np.clip(w,-2.84,2.84) #Angular velocity can either be 0 or 2.84 rads/s
-
-            self.robot.set_cmd_vel(v_control,w_control)
-
-            if self.recorder:
-                self.recorder.log(mission_time, Tpose, self.robot.cmd, clearance)
-
-        return self.state
+        elif self.state == REACTIVE:
+            v,w = self.reactive.compute(pose, scan, self.robot.dt)
         # REACTIVE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-        
+        else:
+            self.robot.stop()
+            return self.state
+
+        self.robot.set_cmd_vel(float(v), float(w))
+        if self.recorder:
+            self.recorder.log(mission_time, Tpose, self.robot.cmd, clearance)
+        self._draw(pose,scan,carrot)
+        return self.state
 
        
         
