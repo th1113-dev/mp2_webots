@@ -244,55 +244,37 @@ class Navigator:
         # Following state stuff
     # FOLLOWING ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
         elif self.state == FOLLOWING:
-
-            print("START DEBUGGING")
-            # NOTE - My friend from California called me and I showed him this gross monstrosity - He noted a few things I'm gonna test
-            # Sorry if this breaks your tests, Jen 
-            print(path) # I was told that I may have this value already and I'm pissed bruh
-            print(type(path))
-            dev_check= 1000 # NOTE The deviation might be a little off
-            # NOTE - ADVICE FROM JEFF - Check out the variables forward and the deviation based on that
-            #The values need to be a bit nicer. Need to clean this up a bit so I can at least explain it better
-
-            for i in range(len(path) - 1):
-                look_ahead = path[i+1]-path[i] # Looks forward to see the distance between a point and the next
-            # Trying to define wander because I had the equation for deviation and stuff wrong from the equation I had
-            # I'll fix you soon drift/wander... I promiseS
-                if wander < 1e-9: # NOTE Tight, tight fuckin tolerance - edit to be tighter or looser as needed
-                    closest = path[i]
+            print("DEBUGGING - START")
+            pt = self.path # full array of points in the path
+            current_p = pose[:2] # The current position of the robot
+            for i in len(pt): 
+                dist2next =  pt[i+1] - pt[i] # Distance to the next pt on the path from the one before
+                print(f"dist2next test > {dist2next}")
+                sq_len = float(np.dot(dist2next, dist2next))
+                print(f"sq_len test > {sq_len}")
+                if sq_len == 0.0: 
+                    deviation = float(np.linalg.norm(current_p - pt[i]))
                 else:
-                    correction = np.dot( - path[i], look_ahead) / wander # Need to see if this is correct for the correction
-                    # NOTE Future Theo - THis is the inner product of the path, the look ahead distance and the amount of wander/drift.
-                    # Check math for correctness. Weird errors were popping up in Jen's test last night and this morning
-                    correction = np.clip(correction, 0.0, 1.0) 
-                    closest = path[i] + correction*look_ahead #New point ahead of the current
+                    t = float(np.clip(np.dot(current_p-pt[i],dist2next) / sq_len, 0.0, 1.0))
+                    deviation = float(np.linalg(current_p - (pt[i] + t * dist2next)))
 
+                if deviation > self.p["max_deviation"]:
+                     if self.replans < self.p["max_replans"]:
+                        self.replans += 1
+                        self.state = PLANNING
+                        self.robot.stop()
+                        self._say("Awww, Dang it! - Mode: PLANNING")
+                        self._draw(pose, scan)
+                        return self.state
             print("END DEBUGGING - YOU DID IT")
-            
 
-            stuck = (t_plan >= self.p["stuck_time_s"])
-            lost = (dev_check > self.p["max_deviation"])
-
-            if stuck or lost: # NOTE - edit the deviation. Something seems weirdly off but I have no idea what it is
-                if self.replans < self.p["max_replans"]:
-                    self.replans += 1
-                    self.state = PLANNING
-                    self.robot.stop()
-                    self._say("Awww, Dang it! - Mode: PLANNING")
-                    self._draw(pose, scan)
-                    return self.state
-                else:              
-                    self.abort("STUCK", "I can't do this anymore...")
-                    self._draw(pose, scan)
-                    return self.state
-                
             v, w = follow.compute(pose, scan, self.robot.dt)
             carrot = follow.debug.get("carrot")
         # FOLLOWING ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
         # REACTIVE %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
         elif self.state == REACTIVE: # NOTE So far, nothing I see triggers reactive inside here. Mainly in APF
-           
+            stuck = (t_plan >= self.p["stuck_time_s"])
             if dist2goal <= self.p["goal_tolerance"]: # Success check (HORRAY!!!!)
                         if self.recorder: # NOTE The fuck? - tried this and it worked??? FUTURE THEO - CHECK THIS SHIIIII
                             self.recorder.log(mission_time, Tpose, self.robot.cmd, clearance)
