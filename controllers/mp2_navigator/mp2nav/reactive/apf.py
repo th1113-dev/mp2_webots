@@ -86,7 +86,7 @@ class APFPlanner:
         v = np.linalg.norm(F_total) # May need to tune a P gain
         robot_dir = [np.cos(pose[2]),np.sin(pose[2])]
         denom = np.linalg.norm(F_total) * np.linalg.norm(robot_dir)
-        w = np.arccos(np.clip(np.dot(F_total, robot_dir) / denom, -1.0, 1.0))
+        w = wrap_angle(np.arccos(np.clip(np.dot(F_total, robot_dir) / denom, -1.0, 1.0)))
 
         # NOTE: me and Jen will do this one together. ALSO - ADD STUFF FROM GEOMETRY!!! IT LOOKS SUPER IMPORTANT (Probably just wrap angle)
         return (v,w)
