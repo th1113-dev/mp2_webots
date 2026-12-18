@@ -172,13 +172,13 @@ class Navigator:
         #Some basic success/failure stuff below
         #BASIC_SUCCESS/FAILURE/SETUP - Doing this for organization
 
-        if self.robot.in_collision() and self.p["abort_on_collision"]: # NOTE - check if this is valid 
+        if self.robot.in_collision() and self.p["abort_on_collision"]: 
                 self.abort("COLLISION", "**BONK** - Robot crashed")
                 self._draw(pose, scan)
                 return self.state
     
         if dist2goal <= self.p["goal_tolerance"]: # Success check (HORRAY!!!!)
-            if self.recorder: # NOTE The fuck? - tried this and it worked??? FUTURE THEO - CHECK THIS SHIIIII
+            if self.recorder:
                 self.recorder.log(mission_time, Tpose, self.robot.cmd, clearance)
             self.abort("SUCCEEDED", "**CONFETTI** - Robot has reached goal")
             self._draw(pose, scan)
@@ -224,7 +224,7 @@ class Navigator:
                 self.overlay.set_plan(self.path,tree_edges,self.planner_name)
 
             self.state = FOLLOWING
-            self._say("Plan: SUCCESSFUL - Mode: FOLLOWING - Depression: CURED") # NOTE - Change this later. May be concerning
+            self._say("Plan: SUCCESSFUL - Mode: FOLLOWING")
             self._draw(pose,scan)
             return self.state
         #PLANNING ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
