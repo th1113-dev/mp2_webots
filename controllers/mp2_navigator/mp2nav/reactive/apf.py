@@ -51,33 +51,42 @@ class APFPlanner:
     def attractive_force(self, q, goal):
         """Negative gradient of U_att at position q (numpy array (2,))."""
         # TODO
-        compare = np.linalg.norm(q - goal)
+
+        dist = np.linalg.norm(tuple(np.subtract(q[0:2], goal)))
         
-        if q <= self.d_star:
-            Force = -self.zeta * (q - goal) 
-            return Force
-        elif q > self.d_star:
-            Force = -self.zeta * self.d_star * ((q - goal)/compare)
-            return Force
-
-        # the above may need to be edited to index and return a set of coords or forces in the y and x. I'll have to see
-
-        return np.zeros(2), print("No force applied from any source")
+        if dist <= self.d_star:
+            f_attract = -self.zeta * np.subtract(q[0:2], goal)
+        elif dist > self.d_star:
+            f_attract = -self.zeta * np.subtract(q[0:2], goal) / dist
+        return f_attract
+        # Googled 'quadratic vs conic attraction apf' and used the eqns I found
 
     def repulsive_force(self, q, obstacle_points):
         """Negative gradient of U_rep at q from world-frame obstacle points (M, 2)."""
         # TODO
-        rho_0 = self.q_star
-        rho_Oq = np.linalg.norm( q - obstacle_points)
-        if rho_Oq <= rho_0:
-            Force = self.eta * ((1/rho_Oq) - (1/rho_0))*((1/rho_Oq)**2)*((q-obstacle_points)/(np.linalg.norm(q - obstacle_points)))
-            return Force
+        print("obst_points: ",obstacle_points)
+        f_repulse = [0,0]
+        for obst in obstacle_points:
+            dist_from_obs = np.linalg.norm(np.subtract(q[0:2], obst))
+            if dist_from_obs <= self.q_star:
+                diff = np.subtract(q[0:2], obst)
+                f_repulse += self.eta * ((1/obst) - (1/self.q_star)) * ((1/obst)**2) * (diff/(np.linalg.norm(diff)))
+        print("f_repulse: ",f_repulse)
+        return f_repulse
 
-        # Again, May have to be a set of coords or a pair of forces in the x and y
-        return np.zeros(2)
 
     def compute(self, pose, scan, goal):
         """Return (v, w) for pose (x, y, theta), a LaserScan and goal (x, y)."""
         # TODO: combine the forces and convert them to a unicycle command
+        obstacle_points = scan.points_world(pose)
+        F_attr = self.attractive_force(pose, goal)
+        F_repl = self.repulsive_force(pose, obstacle_points)
+        F_total = F_attr + F_repl
+
+        v = np.linalg.norm(F_total) # May need to tune a P gain
+        robot_dir = [np.cos(pose[2]),np.sin(pose[2])]
+        denom = np.linalg.norm(F_total) * np.linalg.norm(robot_dir)
+        w = np.arccos(np.clip(np.dot(F_total, robot_dir) / denom, -1.0, 1.0))
+
         # NOTE: me and Jen will do this one together. ALSO - ADD STUFF FROM GEOMETRY!!! IT LOOKS SUPER IMPORTANT (Probably just wrap angle)
-        return 0.0, 0.0
+        return (v,w)

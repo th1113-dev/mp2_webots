@@ -61,12 +61,10 @@ class PurePursuit(PathFollower):
         pass
 
     def compute(self, pose, scan, dt):
-        """Return (v, w) for the current pose (x, y, theta)."""
-        print("Pure Pursuit sees ", self.path, " as path")
-        
+        """Return (v, w) for the current pose (x, y, theta)."""        
         node_times = [0.0]
         waypoint_list = []
-        waypoint_times = [0.0]
+        waypoint_times = []
 
 
 
@@ -75,23 +73,29 @@ class PurePursuit(PathFollower):
             node_times.append(timeatnodes + node_times[i])
 
             waypoints = np.linspace(self.path[i], self.path[i+1], num = 50)
-            waypoint_list.append(waypoints)
+            waypoints = [tuple(i) for i in waypoints]
+            for pt in waypoints:
+                waypoint_list.append(pt) # need to add each tuple individually othewise we end up with a list of lists
+
             timeatwypts = np.linspace(node_times[i], node_times[i+1], num = 50)
-            waypoint_times.append(timeatwypts)
-
-            print("Node", i, " is at ", self.path[i], " at ", node_times[i], " time")
-
-        nearest_wypt_idx = np.argmin(waypoint_list, key=lambda p: math.dist(p, pose[0:1]))
+            for t in timeatwypts:
+                waypoint_times.append(t) #need to add each tuple individually othewise we end up with a list of lists
+            
+        nearest_wypt_idx = np.argmin([math.dist(p, pose[0:2]) for p in waypoint_list])
         nearest_wypt_time = waypoint_times[nearest_wypt_idx]
 
         print("t = ", nearest_wypt_time)
 
         carrot_time = nearest_wypt_time + self.lookahead_time
-        nearest_carrot_idx = np.argmin(waypoint_times, key=lambda p: math.dist(p, carrot_time))
+        nearest_carrot_idx = np.argmin([np.abs(p - carrot_time) for p in waypoint_times])
+
+        print("final waypoints times: ",len(waypoint_times))
+        print("final waypoints list: ",len(waypoint_list))
+
         carrot = waypoint_list[nearest_carrot_idx]
 
         (x_r, y_r) = to_robot_frame(pose, carrot)
-        kappa = 2 * y_r / (x_r^2 + y_r^2)
+        kappa = 2 * y_r / (x_r**2 + y_r**2)
         w = self.v_desired * kappa
 
         self.debug["carrot"] = carrot

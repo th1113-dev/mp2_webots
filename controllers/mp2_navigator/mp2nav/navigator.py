@@ -188,7 +188,6 @@ class Navigator:
                 self.abort("COLLISION", "**BONK** - Robot crashed")
                 self._draw(pose, scan)
                 return self.state
-
     
         if dist2goal <= self.p["goal_tolerance"]: # Success check (HORRAY!!!!)
             if self.recorder: # NOTE The fuck? - tried this and it worked??? FUTURE THEO - CHECK THIS SHIIIII
