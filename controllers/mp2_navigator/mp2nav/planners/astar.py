@@ -33,16 +33,7 @@ import numpy as np
 
 from .base import GlobalPlanner, PlanResult, PlanStatus
 
-class Node:
-
-   def __init__(self, coords=(None,None)):
-      self.Coords = coords
-      self.costs = math.inf
-      self.explored = False
-   
-
-
-   
+      
 class AStarPlanner(GlobalPlanner):
     name = "astar"
 
@@ -67,12 +58,40 @@ class AStarPlanner(GlobalPlanner):
 
 
         """
-        # print(f" this is a test: {self.costmap.bounds[0]}")
-        # NOTE test successful - I can access the coords using bounds
-        min_x = self.costmap.bounds[0]
-        max_x = self.costmap.bounds[1]
-        min_y = self.costmap.bounds[2]
-        max_y = self.costmap.bounds[3]
+
+        if not self.costmap.is_free(start[0],start[1]):
+            return PlanResult(path = None,status = PlanStatus.START_OCCUPIED,info = None)
+                
+        if not self.costmap.is_free(goal[0],goal[1]):
+            return PlanResult(path = None,status = PlanStatus.GOAL_OCCUPIED,info = None)
+
+        g_point = self.costmap.world_to_grid(goal[0],goal[1])
+        s_point = self.costmap.world_to_grid(start[0],start[1])
+
+        map = self.costmap.resolution
+        print(map)
+
+        neighbor_pts = [(0,1,1), (1,0,1), (0,-1,1), (-1,0,1),(-1,1,math.sqrt(2)),(1,1,math.sqrt(2)),(1,-1,math.sqrt(2)),(-1,-1,math.sqrt(2))]
+        # Starting at the og, all 8 surrounding neighbors and the distance cost between the start and them
+        
+        Nodes_eval =[]
+        decisive = 0 # Trying an iterable value that will help with deciding btwn two nodes of equal cost
+        h_start = np.linalg.norm(g_point-s_point)
+        heapq.heappush(Nodes_eval, (h_start,decisive,s_point))
+
+        parents ={}
+        g_nodes = {s_point: 0.0}
+        expand = 0 # How much we expanded
+        explored = set() #Any nodes that are explored
+
+        while Nodes_eval:
+           _,_,p_evaluating = heapq.heappop(Nodes_eval)
+           if p_evaluating in explored:
+              continue # NOTE If note is explored, move on
+          
+           explored.add(p_evaluating) #Make note that the node was explored
+           expand += 1 #We've moved one step
+           
 
         dimension = 10
         x = np.linspace(min_x, max_x, dimension)
@@ -137,11 +156,6 @@ class AStarPlanner(GlobalPlanner):
         # above is the initial heuristic (Start --> goal). i'll adjust later if its cooked, but the book says it's ok :DDDD
         
 
-        if not self.costmap.is_free(start[0],start[1]):
-            return PlanResult(path = None,status = PlanStatus.START_OCCUPIED,info = None)
-                
-        if not self.costmap.is_free(goal[0],goal[1]):
-            return PlanResult(path = None,status = PlanStatus.GOAL_OCCUPIED,info = None)
         # The above is to ensure goal and start are not occupied
 
         for i in range(self.costmap.width): # may need to change

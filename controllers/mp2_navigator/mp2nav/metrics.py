@@ -71,7 +71,7 @@ def compute_angular_velocity_stats(times, thetas):
     dt_op = np.diff(t_op)
     dyaws = np.diff(yaws)
 
-    t_RMS = t_op[:-1] + .5*dt_op
+    t_RMS = t_op[:-1] + .5*dt_op # NOTE Had to "slice" a value off so that they were equal sizes
     d2t_RMS = np.diff(t_RMS)
     d2yaws = np.diff(dyaws)
 
